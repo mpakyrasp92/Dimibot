@@ -337,7 +337,7 @@ window.DB = window.DB || {};
   $('#pPending').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.ok) DB.memory.approve(+b.dataset.ok); else DB.memory.reject(+b.dataset.no); fillMemory(); });
   $('#pMem').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (b) { DB.memory.remove(+b.dataset.del); fillMemory(); } });
   $('#pMemAdd').addEventListener('click', () => { const k = $('#pMemK').value.trim(), v = $('#pMemV').value.trim(); if (!k || !v) return; DB.memory.add(k, v); $('#pMemK').value = $('#pMemV').value = ''; fillMemory(); });
-  const CAT_N = { routine: 'Ρουτίνες', letters: 'Γράμματα & αριθμοί', english: 'Αγγλικά', world: 'Κόσμος & σκέψη' };
+  const CAT_N = { routine: 'Ρουτίνες', letters: 'Γράμματα & αριθμοί', english: 'Αγγλικά', world: 'Κόσμος & σκέψη', fun: 'Δημιουργία & κίνηση (ζωγραφική, ιστορίες, μπάσκετ)' };
   $('#pCats').addEventListener('change', e => { const k = e.target.dataset.cat; if (k) { S.cats[k] = e.target.checked; S.save(); } });
   function fillParent() {
     aiBoxes(); $('#pKey').value = S.apiKey; $('#pModel').value = S.model;

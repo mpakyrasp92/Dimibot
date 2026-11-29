@@ -40,6 +40,16 @@ window.DB = window.DB || {};
   const team = id => id === 'me' ? ME() : TEAMS.find(t => t.id === id);
   const photo = () => DB.store.read('photo', '');
   const meIcon = cls => photo() ? `<img class="face ${cls || ''}" src="${photo()}" alt="">` : `<span class="emo ${cls || ''}">🤖</span>`;
+  /* παίκτες για τις κάρτες, το γήπεδο και το μπάσκετ */
+  const nameNom = () => (S.childName || 'Δημήτρη').replace(/η$/, 'ης');
+  const mePlayer = () => ({ id: 'me', name: nameNom(), n: S.jersey == null ? 7 : S.jersey, img: photo(), e: '😀' });
+  const botPlayer = () => ({ id: 'bot', name: 'DimiBot', n: 0, e: '🤖' });
+  const matePlayer = m => ({ id: 'm' + m.n, name: mateName(m), n: m.n, e: m.e });
+  const squadPlayers = n => C.shuffle(SQUAD).slice(0, n).map(matePlayer);
+  const plHtml = (p, cls = '') => `<div class="pl ${cls}" data-pid="${p.id}"><div class="plH">${p.img ? `<img src="${p.img}" alt="">` : `<span class="emo">${p.e}</span>`}</div><div class="plJ"><b>${esc(String(p.n))}</b></div><small>${esc(p.name)}</small></div>`;
+  function fivePlayers() { const ids = (M && M.five) || []; return [mePlayer(), botPlayer(), ...ids.map(n => SQUAD.find(m => m.n === n)).filter(Boolean).map(matePlayer)]; }
+  function drawFive(hot) { const el = $('#cFive'); if (!el || !M) return; el.innerHTML = fivePlayers().map(p => plHtml(p, 'sm' + (hot && hot === p.id ? ' hot' : ''))).join(''); }
+  function rotateFive() { if (!M) return; M.five = C.shuffle(SQUAD).slice(0, 3).map(m => m.n); }
 
   /* ---------- αποθηκευμένη κατάσταση ---------- */
   function car() {
@@ -85,6 +95,8 @@ window.DB = window.DB || {};
   const area = () => $('#cArea');
   const alive = my => () => my === token && DB.app.view === 'match';
   function board(extra) {
+    if (!M.five) rotateFive();
+    drawFive();
     const me = ME(), op = team(M.opp);
     $('#cBoard').innerHTML = `<div class="sb"><span class="tm">${meIcon()}${esc(me.name)}</span><b class="sc">${M.ts}</b><span class="qtr">${extra || ''}</span><b class="sc">${M.os}</b><span class="tm r">${esc(op.name)}<span class="emo">${op.e}</span></span></div>`;
   }
@@ -96,7 +108,8 @@ window.DB = window.DB || {};
     else {
       if (playedToday() >= maxToday()) return;
       const subj = C.shuffle(['letters', 'numbers', 'english', 'world']);
-      M = c.match = { day: today(), opp: nextOpp(), final: isFinal(), ts: 0, os: 0, si: 0, steps: ['warm', 'q:' + subj[0], 'q:' + subj[1], 'half', 'q:' + subj[2], 'q:' + subj[3], 'end'], drills: [pick(WARM), pick(HALF)], done: false, qs: [] };
+      M = c.match = { day: today(), opp: nextOpp(), final: isFinal(), ts: 0, os: 0, si: 0, steps: ['warm', 'q:' + subj[0], 'q:' + subj[1], 'half', 'q:' + subj[2], 'q:shoot', 'end'], drills: [pick(WARM), pick(HALF)], done: false, qs: [] };
+      rotateFive();
       save();
     }
     DB.app.show('match'); next();
@@ -127,7 +140,14 @@ window.DB = window.DB || {};
     area().innerHTML = `<div class="vsCard"><div class="vsT">${meIcon('big')}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div class="vsT"><span class="emo big">${op.e}</span><b>${esc(op.name)}</b></div>
       <p class="note">${M.final ? '🏆 ΤΕΛΙΚΟΣ ΚΥΠΕΛΛΟΥ!' : `Αγωνιστική ${car().round + 1} από ${TEAMS.length} · Σεζόν ${car().season}`}</p></div>`;
     V.sfx.crowd(2.2);
-    try { await say(M.final ? `Τελικός κυπέλλου! Εμείς εναντίον των ${op.name}! Πάμε για το τρόπαιο!` : `Σήμερα παίζουμε με τους ${op.name}! Πρώτα, ζέσταμα!`, 'CHEER'); } catch (e) {}
+    try { await say(M.final ? `Τελικός κυπέλλου! Εμείς εναντίον των ${op.name}! Πάμε για το τρόπαιο!` : `Σήμερα παίζουμε με τους ${op.name}!`, 'CHEER'); } catch (e) {}
+    if (my !== token) return;
+    // παρουσίαση της πεντάδας, σαν στο γήπεδο
+    const five = fivePlayers();
+    area().innerHTML = `<div class="lineup"><h2>🏟️ Η πεντάδα μας!</h2><div class="lu">${five.map((p, i) => plHtml(p, 'big' + (i === 0 ? ' star' : '')).replace('class="pl', `style="animation-delay:${i * .55}s" class="pl`)).join('')}</div>
+      ${photo() ? '' : '<p class="note">📸 Βάλε τη φωτογραφία σου στην κάρτα παίκτη (📊 Βαθμολογία) για να είσαι κι εσύ στο γήπεδο!</p>'}</div>`;
+    V.sfx.whistle(); setTimeout(() => V.sfx.crowd(3), 400);
+    try { await say(`Η πεντάδα μας! Με το νούμερο ${five[0].n}… ο ${five[0].name}! Μαζί του ο DimiBot, ${five.slice(2).map(p => 'ο ' + p.name).join(', ').replace(/, ([^,]*)$/, ' και $1')}! Πρώτα, ζέσταμα!`, 'CHEER'); } catch (e) {}
   }
 
   /* ---------- ασκήσεις κίνησης: UI ---------- */
@@ -249,6 +269,8 @@ window.DB = window.DB || {};
   };
   async function quarter(subj, qn, my) {
     const live = alive(my), lv = P.lv, op = team(M.opp);
+    if (subj === 'shoot') return shootQuarter(qn, my);
+    if (qn > 1) { rotateFive(); drawFive(); }
     const [title, line] = QI[subj];
     area().innerHTML = `<div class="qIntro"><div class="qN">${qn}η ΠΕΡΙΟΔΟΣ</div><h2>${title}</h2></div>`;
     V.sfx.whistle();
@@ -275,6 +297,8 @@ window.DB = window.DB || {};
     // ζωντανός πίνακας: οι πόντοι ανεβαίνουν σιγά σιγά
     for (let i = 0, a = M.ts, b = M.os; i < 10; i++) { M.ts = a + Math.round(ours * (i + 1) / 10); M.os = b + Math.round(theirs * (i + 1) / 10); board(`${qn}η περ.`); await sleep(90); }
     M.qs.push([ours, theirs]); save();
+    await highlights(ours, qn, live);
+    if (!live()) return;
     PR.addStars(1, 'match'); DB.ui.flyStar($('#cBoard'));
     V.sfx.buzzer(); V.sfx.crowd();
     const lead = M.ts - M.os;
@@ -284,6 +308,51 @@ window.DB = window.DB || {};
     if (live() && qn !== 2 && qn < 4 && Math.random() < .6) await surprise(live);
     if (live()) advance();
   }
+
+  /* ---------- φάσεις της περιόδου: ποιος σκόραρε ---------- */
+  async function highlights(ours, qn, live) {
+    const five = fivePlayers(), rows = [];
+    let left = ours;
+    const kinds = C.shuffle([['🏀', 'καλάθι', 2], ['🎯', 'τρίποντο', 3], ['💥', 'κάρφωμα', 2], ['🤝', 'λέι-απ μετά από πάσα', 2], ['🛡️', 'κλέψιμο και καλάθι', 2]]);
+    const others = C.shuffle(five.slice(1));
+    for (let i = 0; i < 3 && left > 0; i++) {
+      const p = i === 0 ? five[0] : others[(i - 1) % others.length], k = kinds[i], pts = Math.min(left, k[2]);
+      rows.push({ p, k, pts }); left -= pts;
+    }
+    area().innerHTML = `<div class="hl"><h2>📺 Οι φάσεις της ${qn}ης περιόδου</h2>${rows.map((r, i) => `<div class="hlR" style="animation-delay:${i * .7}s">${plHtml(r.p, 'sm')}<span class="emo">${r.k[0]}</span><b>${esc(r.p.name)}</b><span>${r.k[1]}</span><i>+${r.pts}</i></div>`).join('')}</div>`;
+    for (let i = 0; i < rows.length; i++) { await sleep(700); if (!live()) return; drawFive(rows[i].p.id); V.sfx.pop(); }
+    const r0 = rows[1] || rows[0];
+    if (r0 && r0.p.id !== 'me') { M.assists = M.assists || {}; const m = SQUAD.find(x => 'm' + x.n === r0.p.id); if (m) M.assists[m.n] = (M.assists[m.n] || 0) + 1; }
+    await sleep(500);
+  }
+
+  /* ---------- 4η περίοδος: αληθινό μπάσκετ, ο Δημήτρης σουτάρει ---------- */
+  async function shootQuarter(qn, my) {
+    const live = alive(my), op = team(M.opp);
+    rotateFive(); drawFive('me');
+    area().innerHTML = `<div class="qIntro"><div class="qN">${qn}η ΠΕΡΙΟΔΟΣ</div><h2>🏀 Σουτάρεις εσύ!</h2></div>`;
+    V.sfx.whistle();
+    try { await say(`Τελευταία περίοδος! Τώρα σουτάρεις εσύ, ${S.childName}! Οι συμπαίκτες σου θα σου δίνουν πάσες!`, 'CHEER'); } catch (e) {}
+    if (!live()) return;
+    P.hoopLv = P.hoopLv || 1;
+    const five = fivePlayers();
+    const r = await DB.hoops.play(area(), live, { mode: 'shots', shots: 6, lv: P.hoopLv, mates: five.slice(1), me: five[0], opp: op.e });
+    if (!r || !live()) return;
+    if (r.made >= 4) P.hoopLv = Math.min(5, P.hoopLv + 1); else if (r.made <= 1) P.hoopLv = Math.max(1, P.hoopLv - 1);
+    c_stats(r);
+    const ours = r.points + 6;                       // + τα καλάθια των συμπαικτών στις άμυνες
+    const strength = Math.min(5, (car().season - 1) + (M.final ? 2 : 0) + TEAMS.findIndex(t => t.id === M.opp) % 3);
+    const theirs = 8 + strength + rnd(6);
+    for (let i = 0, a = M.ts, b = M.os; i < 10; i++) { M.ts = a + Math.round(ours * (i + 1) / 10); M.os = b + Math.round(theirs * (i + 1) / 10); board(`${qn}η περ.`); await sleep(90); }
+    M.qs.push([ours, theirs]); M.myPts = (M.myPts || 0) + r.points;
+    if (r.best) { const m = SQUAD.find(x => mateName(x) === r.best); if (m) { M.assists = M.assists || {}; M.assists[m.n] = (M.assists[m.n] || 0) + 2; } }
+    save();
+    PR.addStars(1 + Math.min(2, Math.floor(r.made / 2)), 'match'); DB.ui.flyStar($('#cBoard'));
+    V.sfx.buzzer(); V.sfx.crowd();
+    try { await say(`${r.made} καλάθια και ${r.points} πόντοι από ${pick(['τον καλύτερο σουτέρ μας', 'τον αρχηγό μας', 'το αστέρι της ομάδας'])}! ${M.ts > M.os ? 'Είμαστε μπροστά!' : 'Πάμε να δούμε το τελικό σφύριγμα!'}`, r.made >= 3 ? 'DUNK' : 'HAPPY'); } catch (e) {}
+    if (live()) advance();
+  }
+  function c_stats(r) { const c = car(); c.stats.points += 0; c.stats.realShots = (c.stats.realShots || 0) + r.made; }
 
   /* ---------- εκπλήξεις στο γήπεδο ---------- */
   async function surprise(live) {
@@ -332,6 +401,7 @@ window.DB = window.DB || {};
     if (win) { R().confetti(M.trophy ? 220 : 140); setTimeout(() => DB.music.playCheer(), 900); }
     area().innerHTML = `<div class="endCard ${win ? 'win' : 'lose'}">
       <div class="emo huge">${M.trophy ? '🏆' : win ? '🥇' : '💪'}</div>
+      <div class="mvpRow">${plHtml(mePlayer(), 'big star')}${bestMate() ? plHtml(matePlayer(bestMate()), 'big') : ''}</div>
       <h2>${M.trophy ? 'ΚΥΠΕΛΛΟΥΧΟΙ!' : win ? 'ΝΙΚΗ!' : 'Καλή προσπάθεια!'}</h2>
       <p class="final">${M.ts} – ${M.os}</p>
       <p class="mvp">⭐ MVP: ${esc(S.childName.replace(/η$/, 'ης'))}${bestMate() ? ` · 🤝 Καλύτερος πασέρ: ${esc(mateName(bestMate()))} #${bestMate().n}` : ''}</p>
@@ -433,8 +503,8 @@ window.DB = window.DB || {};
   /* για το AI: σύντομη περίληψη */
   function summary() {
     const c = car(), last = c.match && c.match.done ? `Τελευταίος αγώνας: ${c.match.ts}-${c.match.os} με τους ${team(c.match.opp).name} (${c.match.ts > c.match.os ? 'νίκη' : 'ήττα'}).` : '';
-    return `Φανταστικοί συμπαίκτες στην ομάδα (χαρακτήρες της εφαρμογής, όχι αληθινοί παίκτες): ${SQUAD.map(m => `${mateName(m)} #${m.n} (${m.trait})`).join('; ')}. Η ομάδα του με τον DimiBot λέγεται «${ME().name}» και παίζει σε φανταστικό πρωτάθλημα στην εφαρμογή (${c.table.me.w} νίκες, ${c.table.me.l} ήττες, ${c.stats.trophies} κύπελλα). ${last}`;
+    return `Φανταστικοί συμπαίκτες στην ομάδα (χαρακτήρες της εφαρμογής, όχι αληθινοί παίκτες): ${SQUAD.map(m => `${mateName(m)} #${m.n}`).join(', ')}. Η ομάδα του με τον DimiBot λέγεται «${ME().name}» και παίζει σε φανταστικό πρωτάθλημα στην εφαρμογή (${c.table.me.w} νίκες, ${c.table.me.l} ήττες, ${c.stats.trophies} κύπελλα). ${last}`;
   }
 
-  DB.career = { start, pause, drawHomeCard, drawLeague, summary, TEAMS, car };
+  DB.career = { start, pause, drawHomeCard, drawLeague, summary, TEAMS, car, squadPlayers, mePlayer, SQUAD, mateName };
 })();

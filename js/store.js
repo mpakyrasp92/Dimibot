@@ -46,7 +46,7 @@ window.DB = window.DB || {};
     goals: '',            // στόχοι συμπεριφοράς
     todayNote: { d: '', t: '' },
     pin: '',
-    cats: { routine: true, letters: true, english: true, world: true },
+    cats: { routine: true, letters: true, english: true, world: true, fun: true },
     approve: true,
     goal: { stars: 50, text: '' },
     routines: ROUTINES

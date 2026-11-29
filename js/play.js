@@ -165,7 +165,28 @@ window.DB = window.DB || {};
     if (g === 'pairs') r = await A.pairs(area, alive, Math.random() < .5 ? 'english' : 'letters', P.lv.english, Object.keys(P.words).slice(-4));
     if (g === 'whack') r = await A.whack(area, alive, Math.random() < .5 ? 'letters' : 'numbers', P.lv.letters);
     if (g === 'sortg') r = await A.sort(area, alive, P.lv.world, Math.floor(Math.random() * 8));
-    if (g === 'hoopg') r = await A.hoop(area, alive, P.lv.numbers);
+    if (g === 'hoopg') {
+      const best = P.bestHoops || 0, lv = Math.min(5, 1 + Math.floor(best / 14));
+      el.innerHTML = `<div class="hoopsStart"><div class="emo huge">🏀</div><h2>Αγώνας σουτ!</h2><p>45 δευτερόλεπτα. Πόσους πόντους θα βάλεις;</p><p class="note">🏆 Ρεκόρ: <b>${best}</b> πόντοι · Επίπεδο ${lv}</p><button class="go big" data-go>Πάμε!</button></div>`;
+      await new Promise(res => { el.querySelector('[data-go]').onclick = res; });
+      if (!alive()) return;
+      el.innerHTML = '<div class="mArea free"></div>';
+      r = await DB.hoops.play(el.firstChild, alive, { mode: 'time', secs: 45, lv, mates: DB.career.squadPlayers(5), me: DB.career.mePlayer(), opp: DB.content.pick(['🦖', '🦈', '🐻', '🦅', '🐉']) });
+      if (r) { const rec = r.points > best; if (rec) { P.bestHoops = r.points; PR.save(); }
+        el.innerHTML = `<div class="again"><span class="emo">${rec ? '🏆' : '🏀'}</span><h2>${r.points} πόντοι!</h2><p>${r.made} καλάθια σε ${r.shots} σουτ${rec ? ' · ΝΕΟ ΡΕΚΟΡ!' : ''}</p><button class="go big" data-again>🔁 Ξανά!</button></div>`;
+        el.querySelector('[data-again]').onclick = () => freePlay(g);
+        if (rec) R().confetti(120);
+        R().say(rec ? `Νέο ρεκόρ! ${r.points} πόντοι! Είσαι σαν τους παίκτες του Περιστερίου!` : `${r.points} πόντοι! Το ρεκόρ σου είναι ${best}. Πάμε να το σπάσουμε;`, { chat: false });
+        DB.log.add('freeplay'); if (capped('freeplay', 5)) { PR.addStars(1, 'free'); DB.ui.flyStar(el); }
+      }
+      return;
+    }
+    if (g === 'draw') { DB.draw.open(el); R().say('Ζωγραφική! Διάλεξε λευκή σελίδα, ζωγραφιά για χρώμα ή πάτα «Ιδέα»!'); return; }
+    if (g === 'write') {
+      const pool = DB.content.LETTERS.map(x => x[0]).slice(0, 6 + 2 * (P.lv.letters || 1)).concat(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+      const gl = DB.content.pick(pool), isNum = /\d/.test(gl);
+      r = await DB.draw.trace(area, alive, gl, { label: isNum ? 'τον αριθμό' : 'το γράμμα' });
+    }
     if (!r || !alive()) return;
     DB.log.add('freeplay');
     if (capped('freeplay', 5)) { PR.addStars(1, 'free'); DB.ui.flyStar(area); }
@@ -174,15 +195,15 @@ window.DB = window.DB || {};
     R().say(['Τέλεια! Ξανά;', 'Είσαι αστέρι! Πάμε άλλο ένα;', 'Μπαμ! Άλλη μία;'][Math.floor(Math.random() * 3)]);
   }
 
-  const INTRO = { maze: 'Βοήθησέ με να βρω την μπαταρία! Πρόσεχε τους μετεωρίτες!', simon: 'Θα κάνω κινήσεις. Μπορείς να τις θυμηθείς;', workshop: 'Βάλε κάρτες στη σειρά και πάτα Πάμε. Εσύ με προγραμματίζεις!', pairs: '', whack: '', sortg: '', hoopg: '' };
+  const INTRO = { maze: 'Βοήθησέ με να βρω την μπαταρία! Πρόσεχε τους μετεωρίτες!', simon: 'Θα κάνω κινήσεις. Μπορείς να τις θυμηθείς;', workshop: 'Βάλε κάρτες στη σειρά και πάτα Πάμε. Εσύ με προγραμματίζεις!', pairs: '', whack: '', sortg: '', hoopg: '', draw: '', write: '' };
   function initModes() {
     document.querySelectorAll('.mode').forEach(m => m.addEventListener('click', () => {
       if (DB.app.busy) return;
       document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', x === m));
       const g = m.dataset.g;
-      ['workshop', 'maze', 'simon', 'pairs', 'whack', 'sortg', 'hoopg'].forEach(x => { $('#g-' + x).hidden = x !== g; });
+      ['workshop', 'maze', 'simon', 'pairs', 'whack', 'sortg', 'hoopg', 'draw', 'write'].forEach(x => { $('#g-' + x).hidden = x !== g; });
       V.sfx.tap(); freeTok++;
-      if (['pairs', 'whack', 'sortg', 'hoopg'].includes(g)) freePlay(g); else R().say(INTRO[g]);
+      if (['pairs', 'whack', 'sortg', 'hoopg', 'draw', 'write'].includes(g)) freePlay(g); else R().say(INTRO[g]);
     }));
   }
 

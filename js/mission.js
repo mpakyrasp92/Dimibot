@@ -12,8 +12,10 @@ window.DB = window.DB || {};
     routine: { name: 'Πλανήτης Ρουτίνας', short: 'Ρουτίνες', e: '🏠', col: '#FFB547', intro: 'Πλανήτης Ρουτίνας!' },
     letters: { name: 'Γράμματα & Αριθμοί', short: 'Γράμματα', e: '🔤', col: '#FF6B9A', intro: 'Πλανήτης Γραμμάτων! Προσοχή, μετεωρίτες!' },
     english: { name: 'Planet English', short: 'English', e: '🗣️', col: '#4FA8FF', intro: '{Planet English!}' },
-    world: { name: 'Πλανήτης Εξερεύνησης', short: 'Εξερεύνηση', e: '🔭', col: '#4ADE80', intro: 'Πλανήτης Εξερεύνησης!' }
+    world: { name: 'Πλανήτης Εξερεύνησης', short: 'Εξερεύνηση', e: '🔭', col: '#4ADE80', intro: 'Πλανήτης Εξερεύνησης!' },
+    fun: { name: 'Πλανήτης Δημιουργίας', short: 'Δημιουργία', e: '🎨', col: '#B07CFF', intro: 'Πλανήτης Δημιουργίας! Ώρα για φαντασία και κίνηση!' }
   };
+  if (S.cats && S.cats.fun === undefined) { S.cats.fun = true; S.save(); }
   const PRAISE = ['Μπαμ!', 'Φωτιά!', 'Ναι!', 'Τέλεια!', 'Σούπερ!', 'Ουάου!'];
   const OOPS = ['Χμ, όχι ακριβώς. Δοκίμασε ξανά!', 'Σχεδόν! Ξανακοίτα καλά.', 'Όχι αυτό… αλλά δεν πειράζει, από τα λάθη μαθαίνουμε!', 'Πάμε άλλη μια προσπάθεια, μπορείς!'];
   let pi = 0, oi = 0;
@@ -22,6 +24,14 @@ window.DB = window.DB || {};
 
   /* ---------- σχέδιο της ημέρας ---------- */
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
+  /* διαλέγει δραστηριότητα που δεν έχει παιχτεί πρόσφατα, για ποικιλία */
+  function fresh(pool) {
+    P.recent = P.recent || [];
+    const opts = pool.filter(x => !P.recent.includes(x));
+    const k = pickOne(opts.length ? opts : pool);
+    P.recent.push(k); while (P.recent.length > 14) P.recent.shift();
+    return k;
+  }
   function plan(practice) {
     const steps = [];
     const num = practice ? 0 : PR.doneToday();   // πόσες αποστολές έχει ήδη κάνει σήμερα
@@ -29,7 +39,7 @@ window.DB = window.DB || {};
     if (!cats.length) cats.push('letters');
     cats.forEach(cat => {
       if (cat === 'routine') { if (num === 0 && !practice) steps.push({ cat, items: ['check', 'lesson'] }); }
-      if (cat === 'letters') steps.push({ cat, items: [pickOne(['meteor', 'whackL', 'pairsL']), pickOne(['feed', 'whackN', 'hoop', 'hoop'])] });
+      if (cat === 'letters') steps.push({ cat, items: [fresh(['meteor', 'whackL', 'pairsL', 'trace', 'syllable', 'rhyme', 'trace']), fresh(['feed', 'whackN', 'hoop', 'countTap', 'teamMath', 'missing', 'traceN'])] });
       if (cat === 'english') {
         const { fresh, review } = C.englishPlan(P.words, P.lv.english);
         const learn = !practice && num < 2 && fresh.length;   // καινούργιες λέξεις μόνο στις 2 πρώτες αποστολές
@@ -37,7 +47,8 @@ window.DB = window.DB || {};
         if (words.length < 2) words = words.concat(C.WORDS.slice(0, 3).map(w => w[0])).slice(0, 3);
         steps.push({ cat, items: learn ? ['words', pickOne(['bubbles', 'pairsE'])] : [pickOne(['bubbles', 'pairsE'])], fresh: learn ? fresh.map(w => w[0]) : [], words });
       }
-      if (cat === 'world') steps.push({ cat, items: [pickOne(['hunt', 'sort']), pickOne(['fact', 'pattern', 'odd'])] });
+      if (cat === 'world') steps.push({ cat, items: [fresh(['hunt', 'sort', 'shadow', 'colormix', 'sizeOrder']), fresh(['fact', 'pattern', 'odd', 'truth', 'opposite', 'feel'])] });
+      if (cat === 'fun') steps.push({ cat, items: [fresh(['draw', 'story', 'move', 'shoot', 'draw', 'story'])] });
     });
     if (!steps.length) steps.push({ cat: 'letters', items: ['meteor', 'feed'] });
     return { day: DB.store.today(), steps, si: 0, ii: 0, intro: true, stars: 0, done: false, practice: !!practice, num: num + 1 };
@@ -92,6 +103,24 @@ window.DB = window.DB || {};
     if (type === 'pairsL') return game(A.pairs(area(), alive, 'letters', P.lv.letters), my, 'Τι μνήμη!');
     if (type === 'pairsE') return game(A.pairs(area(), alive, 'english', P.lv.english, step.words), my, '{Super memory!}');
     if (type === 'sort') { P.seen.sort = (P.seen.sort || 0) + 1; return game(A.sort(area(), alive, P.lv.world, P.seen.sort), my, 'Όλα στη θέση τους!'); }
+    const X = DB.acts, lvl = s => P.lv[s] || 1;
+    if (type === 'trace') { const pool = C.LETTERS.slice(0, Math.min(C.LETTERS.length, 6 + 3 * lvl('letters'))), l = pool[Math.floor(Math.random() * pool.length)]; return game(DB.draw.trace(area(), alive, l[0], { label: 'το γράμμα', sayGlyph: l[1], say: `Το ${l[1]}, όπως ${l[2]}!` }), my, 'Τι ωραίο γράψιμο!'); }
+    if (type === 'traceN') { const n = 1 + Math.floor(Math.random() * Math.min(9, 3 + 2 * lvl('numbers'))); return game(DB.draw.trace(area(), alive, String(n), { label: 'τον αριθμό', sayGlyph: C.NUM[n] }), my, 'Σαν αληθινός μαθηματικός!'); }
+    if (type === 'syllable') return choice(X.syllableQ(lvl('letters')), my);
+    if (type === 'rhyme') return choice(X.rhymeQ(), my);
+    if (type === 'teamMath') return choice(X.teamMathQ(lvl('numbers')), my);
+    if (type === 'missing') return choice(X.missingQ(lvl('numbers')), my);
+    if (type === 'shadow') return choice(X.shadowQ(lvl('world')), my);
+    if (type === 'colormix') return choice(X.colorMixQ(), my);
+    if (type === 'truth') { P.seen.truth = (P.seen.truth || 0) + 1; return choice(X.truthQ(P.seen.truth), my); }
+    if (type === 'opposite') return choice(X.oppositeQ(), my);
+    if (type === 'feel') return choice(X.feelQ(), my);
+    if (type === 'countTap') return game(X.countTap(area(), alive, lvl('numbers')), my, 'Σούπερ μέτρημα!');
+    if (type === 'sizeOrder') return game(X.sizeOrder(area(), alive), my, 'Τι μάτι!');
+    if (type === 'move') return game(X.moveBreak(area(), alive), my, 'Πάμε παρακάτω, πρωταθλητή!');
+    if (type === 'story') { P.seen.story = (P.seen.story || 0) + 1; return game(X.story(area(), alive, P.seen.story), my, 'Τι ωραία ιστορία φτιάξαμε μαζί!'); }
+    if (type === 'draw') { P.seen.draw = (P.seen.draw || 0) + 1; return game(DB.draw.task(area(), alive, P.seen.draw), my, 'Καλλιτέχνης!'); }
+    if (type === 'shoot') return game(DB.hoops.play(area(), alive, { mode: 'shots', shots: 4, lv: P.hoopLv || 1, mates: DB.career.squadPlayers(3), me: DB.career.mePlayer() }), my, 'Τι σουτέρ!');
     if (type === 'letter') return choice(C.letterQ(P.lv.letters), my);
     if (type === 'number') return choice(C.numberQ(P.lv.numbers), my);
     if (type === 'learn') return learn(C.W(arg), my);
@@ -149,7 +178,7 @@ window.DB = window.DB || {};
         PR.result(q.skill, tries === 0); DB.log.add('right'); if (q.word) PR.wordSeen(q.word, tries === 0);
         if (tries === 0) gain(1, b);
         if (q.fact) P.seen.fact++;
-        try { await speak(q.fact ? `${praise()} ${q.good}` : praise(), tries === 0 ? 'HAPPY' : null); } catch (e) {}
+        try { await speak(q.good ? `${praise()} ${q.good}` : praise(), tries === 0 ? 'HAPPY' : null); } catch (e) {}
         if (my === token) advance();
       } else {
         tries++; b.classList.add('wrong'); V.sfx.wrong(); R().eyes('sad'); DB.log.add('wrong');

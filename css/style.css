@@ -492,3 +492,82 @@ div.sub{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px 1
 .mazeCtl .arrow[data-d=up]{grid-area:up}.mazeCtl .arrow[data-d=left]{grid-area:left}.mazeCtl .arrow[data-d=down]{grid-area:down}.mazeCtl .arrow[data-d=right]{grid-area:right}
 .mazeCtl .prog{min-height:44px;max-height:110px;overflow:auto}.mazeCtl .step{font-size:24px}
 .mazeCtl .go{width:100%}.mazeCtl .row{gap:8px}.mazeCtl .row>button{flex:1}
+/* ---------- αληθινό μπάσκετ ---------- */
+.mArea>.hoops,.mArea.free>.hoops{width:100%;align-items:stretch;display:flex;flex-direction:column;gap:8px}
+.hoops .hTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hPts{display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:999px;background:#0B0F2E;border:2px solid #FFD200}
+.hPts b{font:800 30px Manrope;color:#FFD200;min-width:40px;text-align:center}.hPts small{font-weight:800;color:var(--soft)}
+.hPts.pop{animation:hpop .4s}@keyframes hpop{50%{transform:scale(1.25)}}
+.hInfo{font-weight:800;font-size:18px;letter-spacing:2px;color:#FFD200}
+.hMsg{font-weight:800;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12)}.hMsg.far{background:#FFD84D;color:#3A2300}.hMsg.gold{background:linear-gradient(#FFE58A,#F5B700);color:#3A2300}
+.hCourt{position:relative;height:clamp(300px,calc(100dvh - 300px),560px);border-radius:24px;overflow:hidden;border:1.5px solid var(--line)}
+.hCourt canvas{display:block;touch-action:none;width:100%;height:100%}
+.match .hCourt{height:clamp(280px,calc(100dvh - 380px),520px)}
+/* ---------- ζωγραφική ---------- */
+.mArea>.draw,.mArea.free>.draw{width:100%;align-items:stretch}
+.draw{display:flex;flex-direction:column;gap:10px}
+.dTop{display:flex;gap:6px;flex-wrap:wrap}
+.dTheme{padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(176,124,255,.35),rgba(79,168,255,.25));font-weight:800;font-size:18px;text-align:center}
+.dPages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dPg{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:16px;border:1.5px solid var(--line);background:var(--glass);color:inherit;font-weight:800}.dPg .emo{font-size:30px}
+.dGal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dGi{display:flex;flex-direction:column;gap:4px;align-items:center}.dGi img{width:100%;border-radius:12px;border:2px solid #fff}.dGi div{display:flex;gap:4px}
+.dMain{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:start}
+.draw.trace .dMain{grid-template-columns:1fr}
+.dBox{position:relative;width:100%;aspect-ratio:10/7;max-height:calc(100dvh - 250px);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.draw.trace .dBox{width:auto;max-width:100%;height:clamp(220px,calc(100dvh - 400px),520px);max-height:none;margin:0 auto}
+.dBox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.dBox canvas.dLines{pointer-events:none}
+.dTools{display:flex;flex-direction:column;gap:8px}
+.dTl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.dT{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--glass);display:grid;place-items:center;padding:0}.dT .emo{font-size:24px}.dT.on{background:#FFD200;border-color:#FFD200}
+.dSz{display:flex;gap:5px;justify-content:space-between}.dS{flex:1;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--glass);display:grid;place-items:center}.dS i{display:block;border-radius:50%;background:#fff}.dS.on{border-color:#FFD200;box-shadow:0 0 0 2px #FFD200 inset}
+.dCol{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.dC{aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:var(--c);padding:0}.dC.on{border-color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px #FFD200}
+.dStk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.dK{aspect-ratio:1;border-radius:10px;border:0;background:rgba(255,255,255,.12);padding:0}.dK .emo{font-size:22px}.dK.on{background:#FFD200}
+.tBar{height:14px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}.tBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ADE80,#FFD200);transition:width .3s}
+@media (max-width:560px){.dMain{grid-template-columns:1fr}.dTools{flex-direction:row;flex-wrap:wrap}.dCol{grid-template-columns:repeat(6,1fr);flex:1}}
+/* ---------- παίκτες (κάρτες με φανέλα) ---------- */
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;flex:none;width:86px}
+.plH{position:relative;z-index:2;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #FFD200;display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.plH img{width:100%;height:100%;object-fit:cover}.plH .emo{font-size:36px}
+.plJ{margin-top:-8px;width:70px;height:54px;background:#FFD200;border:3px solid #1D4E9E;clip-path:polygon(0 14%,24% 0,34% 14%,66% 14%,76% 0,100% 14%,100% 100%,0 100%);display:grid;place-items:center;padding-top:6px}
+.plJ b{font:800 22px Manrope,Nunito,system-ui,sans-serif;color:#1D4E9E}
+.pl small{margin-top:3px;font-weight:800;font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl.big{width:120px}.pl.big .plH{width:84px;height:84px}.pl.big .plH .emo{font-size:52px}.pl.big .plJ{width:96px;height:70px}.pl.big .plJ b{font-size:30px}.pl.big small{font-size:16px}
+.pl.star .plH{border-color:#fff;box-shadow:0 0 0 4px #FFD200,0 0 24px rgba(255,210,0,.7)}
+.pl.sm{width:56px}.pl.sm .plH{width:36px;height:36px;border-width:2px}.pl.sm .plH .emo{font-size:22px}.pl.sm .plJ{width:42px;height:28px;margin-top:-5px;border-width:2px;padding-top:3px}.pl.sm .plJ b{font-size:13px}.pl.sm small{font-size:10px}
+.pl.hot .plH{animation:hot .6s ease 2;box-shadow:0 0 0 3px #FF5A1F,0 0 16px #FFD200}@keyframes hot{50%{transform:scale(1.25)}}
+.five{display:flex;justify-content:center;gap:4px;padding:2px 0}
+.lineup{display:flex;flex-direction:column;align-items:center;gap:12px}
+.lu{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.lu .pl{animation:luIn .5s both}@keyframes luIn{from{opacity:0;transform:translateY(30px) scale(.6)}to{opacity:1;transform:none}}
+.hl{display:flex;flex-direction:column;gap:10px;align-items:stretch!important}
+.hlR{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:18px;background:var(--glass);border:1.5px solid var(--line);animation:luIn .45s both;text-align:left}
+.hlR>.emo{font-size:28px}.hlR b{font-size:18px}.hlR span:not(.emo){flex:1;color:var(--soft);font-weight:700}.hlR i{font-style:normal;font:800 24px Manrope;color:#FFD200}
+.mvpRow{display:flex;gap:16px;justify-content:center}
+.hoopsStart,.again{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+/* ---------- νέες δραστηριότητες αποστολής ---------- */
+.shadowBox{display:grid;place-items:center;width:180px;height:160px;border-radius:24px;background:radial-gradient(circle,#FFF7D6,#F5D98A)}
+.emo.shadow{font-size:120px;filter:brightness(0) opacity(.85)}
+.mix{display:flex;align-items:center;gap:12px;font-size:34px}.mix b{color:#FFD200}
+.blob{display:inline-grid;place-items:center;width:78px;height:78px;border-radius:44% 56% 52% 48%/50% 44% 56% 50%;background:var(--c);border:3px solid rgba(255,255,255,.6);box-shadow:inset -6px -8px 0 rgba(0,0,0,.12);font:800 40px Manrope;color:#fff}.blob.q{background:repeating-linear-gradient(45deg,#475569 0 10px,#334155 10px 20px)}
+.choice .blob{width:90px;height:90px}
+.tf{display:flex;flex-direction:column;align-items:center;gap:6px}.tf .emo{font-size:84px}.tf p{font-size:21px;font-weight:800;max-width:560px;margin:0}
+.choice small{display:block;font-weight:800;font-size:16px;margin-top:2px;line-height:1.2}
+.syl{display:flex;flex-direction:column;align-items:center;gap:2px}.syl .emo{font-size:92px}.syl b{font:800 34px Nunito,Manrope,sans-serif;letter-spacing:1px}
+.claps{font-size:26px;letter-spacing:-4px;font-family:"Noto Color Emoji",sans-serif}
+.tmath{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;font-size:30px}.tmath .who{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border-radius:18px;background:var(--glass)}.tmath .who .emo{font-size:44px}.tmath .who span{font-size:26px;font-family:"Noto Color Emoji",sans-serif}.tmath>b{color:#FFD200}.tmath>div:first-child:not(.who){font-size:32px;font-family:"Noto Color Emoji",sans-serif}
+.seq{display:flex;gap:10px}.seq b{display:grid;place-items:center;width:72px;height:80px;border-radius:18px;background:#fff;color:#13204A;font:800 44px Manrope}.seq b.hole{background:#FFD200;animation:hot 1s infinite}
+.ctap{width:100%}.ctBox{position:relative;width:100%;height:clamp(260px,calc(100dvh - 360px),460px);border-radius:24px;background:radial-gradient(circle at 30% 20%,#2B2F8F,#0B1033);border:1.5px solid var(--line)}
+.ctI{position:absolute;width:13%;aspect-ratio:1;max-width:84px;border:0;background:none;padding:0;transform:translate(-50%,-50%)}.ctI .emo{font-size:clamp(40px,7vh,60px)}
+.ctI.on{filter:grayscale(.2)}.ctI.on::after{content:attr(data-n);position:absolute;right:-4px;top:-6px;width:30px;height:30px;border-radius:50%;background:#FFD200;color:#3A2300;font:800 18px Manrope;display:grid;place-items:center}
+.ctN b{font:800 48px Manrope;color:#FFD200}
+.sorder{width:100%}.soRow{display:flex;justify-content:center;align-items:flex-end;gap:12px;min-height:130px}.soI{border:0;background:var(--glass);border-radius:20px;padding:10px;min-width:80px;min-height:80px}.soI.ok{opacity:.25}.soI.no{animation:shake .4s}
+.soSlots{display:flex;justify-content:center;align-items:flex-end;gap:10px}.soSlots i{display:grid;place-items:end center;width:110px;height:120px;border-radius:18px;border:2px dashed var(--line);font-style:normal}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.story{width:100%}.story .stE{font-size:110px;animation:luIn .5s both}.story p{font-size:22px;font-weight:800;max-width:620px;margin:0 auto}
+.mbCnt{font:800 40px Manrope;display:flex;align-items:baseline;gap:4px}.mbCnt b{color:#FFD200;font-size:64px}
+@media (orientation:portrait){
+  .hCourt{height:clamp(260px,calc(100dvh - 820px),520px)}.match .hCourt{height:clamp(240px,calc(100dvh - 900px),480px)}
+  .ctBox{height:clamp(240px,calc(100dvh - 900px),440px)}
+  .draw.trace .dBox{height:clamp(220px,calc(100dvh - 920px),480px)}
+  .dBox{max-height:calc(100dvh - 860px);min-height:240px}
+}

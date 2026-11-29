@@ -62,6 +62,7 @@
     <!-- ΑΓΩΝΑΣ -->
     <div class="view match" id="v-match" hidden>
       <div id="cBoard"></div>
+      <div id="cFive" class="five"></div>
       <div class="mArea" id="cArea"></div>
       <div class="mFoot"><button class="ghost" id="cAgain">🔊 Άκου ξανά</button><button class="ghost" id="cPause">⏸ Τάιμ άουτ</button></div>
     </div>
@@ -89,6 +90,8 @@
         <button class="mode" data-g="whack" aria-pressed="false"><span class="emo">👾</span>Εξωγήινοι</button>
         <button class="mode" data-g="sortg" aria-pressed="false"><span class="emo">🧺</span>Καλάθια</button>
         <button class="mode" data-g="hoopg" aria-pressed="false"><span class="emo">🏀</span>Μπάσκετ</button>
+        <button class="mode" data-g="draw" aria-pressed="false"><span class="emo">🎨</span>Ζωγραφική</button>
+        <button class="mode" data-g="write" aria-pressed="false"><span class="emo">✍️</span>Γράψιμο</button>
       </div>
       <div class="game" id="g-workshop">
         <p class="note">Το πρόγραμμά σου:</p>
@@ -109,6 +112,8 @@
         </div>
       </div>
       <div class="game free" id="g-pairs" hidden></div>
+      <div class="game free" id="g-draw" hidden></div>
+      <div class="game free" id="g-write" hidden></div>
       <div class="game free" id="g-whack" hidden></div>
       <div class="game free" id="g-sortg" hidden></div>
       <div class="game free" id="g-hoopg" hidden></div>
@@ -298,6 +303,9 @@
 <script src="js/robot.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/arcade.js"></script>
+<script src="js/hoops.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/activities.js"></script>
 <script src="js/mission.js"></script>
 <script src="js/career.js"></script>
 <script src="js/garage.js"></script>
