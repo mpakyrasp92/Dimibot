@@ -40,14 +40,15 @@ window.DB = window.DB || {};
       // γεωμετρία (σε μονάδες u, ανάλογα με το μέγεθος)
       const floorY = () => H - 10 * u;
       const rb = () => 3.4 * u;
-      const rimHalf = () => (lv <= 1 ? 1.85 : lv <= 2 ? 1.7 : lv <= 3 ? 1.6 : 1.5) * rb();
+      const rimHalf = () => (lv <= 1 ? 2.1 : lv <= 2 ? 1.85 : lv <= 3 ? 1.65 : 1.5) * rb();
       let hoopDX = 0, hoopDY = 0;
       const hx = () => W - 22 * u + hoopDX, hy = () => H * 0.34 + hoopDY;
       const boardX = () => hx() + rimHalf() + 1.6 * u;
       const shooter = () => ({ x: Math.max(14 * u, W * spot), y: floorY() });
       const hand = () => { const s = shooter(); return { x: s.x + 6 * u, y: s.y - 34 * u }; };
       const G = () => 175 * u;
-      const def = { on: o.defense != null ? o.defense : lv >= 3, x: 0, y: 0, ph: 0 };
+      const def = { on: o.defense != null ? o.defense : lv >= 3, show: !!o.oppPlayer || lv >= 3, x: 0, y: 0, ph: 0, jump: 0 };
+      const oppP = o.oppPlayer || { name: '', n: 9, e: o.opp || '🦖', col: '#DC2626' };
 
       function newSpot() {
         const far = shots > 0 && (shots % 3 === 2);
@@ -91,13 +92,15 @@ window.DB = window.DB || {};
       function launchV() {
         if (!drag) return null;
         let px = drag.x0 - drag.x, py = drag.y0 - drag.y;
-        const len = Math.hypot(px, py); if (len < 3 * u) return null;
+        const len = Math.hypot(px, py); if (len < 2.5 * u) return null;
         const maxL = 34 * u; if (len > maxL) { px *= maxL / len; py *= maxL / len; }
         const K = 6.2; let vx = px * K, vy = py * K;
         // βοήθεια για μικρά επίπεδα: διορθώνει τη δύναμη προς το ιδανικό σουτ (η κατεύθυνση μένει του παιδιού)
-        const A = lv <= 1 ? .7 : lv <= 2 ? .45 : lv <= 3 ? .2 : 0;
+        const A = lv <= 1 ? .95 : lv <= 2 ? .75 : lv <= 3 ? .4 : 0;
         if (A) {
-          const h = hand(), v = Math.hypot(vx, vy), th = Math.atan2(-vy, vx), dx = hx() - h.x, dy = hy() - 2 * u - h.y;
+          const h = hand(), v = Math.hypot(vx, vy), dx = hx() - h.x, dy = hy() - 2 * u - h.y;
+          let th = Math.atan2(-vy, vx);
+          if (lv <= 2) { if (th < .55) th = .8; if (th > 1.4) th = 1.2; } // στα εύκολα επίπεδα διορθώνει και τη γωνία
           const den = 2 * Math.cos(th) ** 2 * (dy + dx * Math.tan(th));
           if (th > .2 && th < 1.45 && den > 0) { const vs = Math.sqrt(G() * dx * dx / den), nv = v + (vs - v) * A; vx = nv * Math.cos(th); vy = -nv * Math.sin(th); }
         }
@@ -122,7 +125,7 @@ window.DB = window.DB || {};
         const py = ball.y;
         ball.vy += g * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.a += ball.vx * dt / r;
         // βοήθεια στόχευσης για μικρά επίπεδα: «μαγνήτης» κοντά στο στεφάνι
-        const assist = lv <= 1 ? 16 : lv <= 2 ? 8 : 0;
+        const assist = lv <= 1 ? 20 : lv <= 2 ? 10 : 0;
         if (assist && ball.vy > 0 && !ball.scored && Math.abs(ball.y - hy()) < 14 * u && Math.abs(ball.x - hx()) < rimHalf() + (lv <= 1 ? 4 : 2.6) * r) ball.vx += (hx() - ball.x) * assist * dt;
         // στεφάνι (μπροστά και πίσω άκρη)
         const F = hx() - rimHalf(), B = hx() + rimHalf();
@@ -161,12 +164,18 @@ window.DB = window.DB || {};
       function player(x, y, p, sc, lift) {
         // y = πόδια. Φανέλα κίτρινη-μπλε με νούμερο, κεφάλι = φωτογραφία ή emoji
         const s = u * sc;
-        ctx.fillStyle = '#1D4E9E'; rr(x - 4.5 * s, y - 12 * s, 3.6 * s, 12 * s, 1.5 * s); ctx.fill(); rr(x + .9 * s, y - 12 * s, 3.6 * s, 12 * s, 1.5 * s); ctx.fill();
-        ctx.fillStyle = '#fff'; rr(x - 5 * s, y - 2 * s, 4.6 * s, 2.4 * s, 1 * s); ctx.fill(); rr(x + .4 * s, y - 2 * s, 4.6 * s, 2.4 * s, 1 * s); ctx.fill();
+        // πόδια, κάλτσες, παπούτσια
+        ctx.fillStyle = '#F2C29B'; rr(x - 4.2 * s, y - 11 * s, 3.2 * s, 10 * s, 1.4 * s); ctx.fill(); rr(x + 1 * s, y - 11 * s, 3.2 * s, 10 * s, 1.4 * s); ctx.fill();
+        ctx.fillStyle = '#fff'; rr(x - 4.4 * s, y - 5 * s, 3.6 * s, 4 * s, 1 * s); ctx.fill(); rr(x + .8 * s, y - 5 * s, 3.6 * s, 4 * s, 1 * s); ctx.fill();
+        ctx.fillStyle = '#1F2937'; rr(x - 5.4 * s, y - 2 * s, 5 * s, 2.6 * s, 1.2 * s); ctx.fill(); rr(x + .4 * s, y - 2 * s, 5 * s, 2.6 * s, 1.2 * s); ctx.fill();
+        // σορτς της ομάδας
+        ctx.fillStyle = p.col || '#FFD200'; ctx.strokeStyle = p.col ? '#fff' : '#1D4E9E'; ctx.lineWidth = .6 * s;
+        rr(x - 6.2 * s, y - 15 * s, 12.4 * s, 6.5 * s, 1.6 * s); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.col ? '#fff' : '#1D4E9E'; ctx.fillRect(x - 6.2 * s, y - 14.5 * s, 1.4 * s, 5.5 * s); ctx.fillRect(x + 4.8 * s, y - 14.5 * s, 1.4 * s, 5.5 * s);
         // φανέλα
-        ctx.fillStyle = '#FFD200'; ctx.strokeStyle = '#1D4E9E'; ctx.lineWidth = .8 * s;
+        ctx.fillStyle = p.col || '#FFD200'; ctx.strokeStyle = p.col ? '#fff' : '#1D4E9E'; ctx.lineWidth = .8 * s;
         rr(x - 7 * s, y - 25 * s, 14 * s, 14 * s, 3 * s); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1D4E9E'; ctx.font = `800 ${7 * s}px Manrope,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = p.col ? '#fff' : '#1D4E9E'; ctx.font = `800 ${7 * s}px Manrope,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(p.n != null ? p.n : ''), x, y - 18 * s);
         // χέρια
         ctx.strokeStyle = '#F2C29B'; ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round';
@@ -220,9 +229,11 @@ window.DB = window.DB || {};
         for (let i = 0; i <= 4; i++) { const t = i / 4; ctx.beginPath(); ctx.moveTo(F + (B - F) * t, y0); ctx.lineTo(F + (B - F) * (.2 + t * .6) + sw, y0 + 9 * u + netSway * 2 * u); ctx.stroke(); }
         for (let j = 1; j <= 2; j++) { const yy = y0 + j * 3 * u, k = j * .07; ctx.beginPath(); ctx.moveTo(F + (B - F) * k + sw * j / 3, yy); ctx.lineTo(B - (B - F) * k + sw * j / 3, yy); ctx.stroke(); }
         // αμυντικός
-        if (def.on) {
-          emoji(o.opp || '🦖', def.x, def.y + 7 * u, 8 * u);
-          emoji('✋', def.x, def.y - 1 * u, 6 * u);
+        if (def.show) {
+          // ο αμυντικός της αντίπαλης ομάδας (στα εύκολα επίπεδα πηδάει… αλλά πάντα αργά!)
+          const fy = def.on ? def.y + 34 * u * .8 : floorY() - def.jump * 9 * u;
+          player(def.x, fy, Object.assign({}, oppP, { label: '' }), .8, true);
+          if (def.on) emoji('✋', def.x, def.y - 1 * u, 6 * u);
         }
         // σουτέρ (ο Δημήτρης) και ο συμπαίκτης που δίνει πάσα
         const s = shooter();
@@ -273,7 +284,8 @@ window.DB = window.DB || {};
         if (flashT > 0) flashT = Math.max(0, flashT - dt);
         netSway = Math.max(0, netSway - dt * 1.2);
         if (lv >= 4) { hoopDY = Math.sin(now / 1400) * 6 * u; hoopDX = Math.sin(now / 2300) * 3 * u; }
-        if (def.on) { def.ph += dt * (0.9 + lv * .25); const s = shooter(); def.x = s.x + (hx() - s.x) * .42; def.y = floorY() - 26 * u - (Math.sin(def.ph) * .5 + .5) * 18 * u; }
+        if (def.show) { def.ph += dt * (0.9 + lv * .25); const s = shooter(); def.x = s.x + (hx() - s.x) * .42; def.y = floorY() - 26 * u - (Math.sin(def.ph) * .5 + .5) * 18 * u;
+          if (!def.on) { if (state === 'fly' && ball.t > .25 && ball.t < .9) def.jump = Math.min(1, def.jump + dt * 4); else def.jump = Math.max(0, def.jump - dt * 3); } }
         if (mode === 'time') { info(); if (now - t0 > SECS * 1000 && state !== 'fly') return finish(); }
         if (state === 'pass') {
           pass.t += dt; const k = Math.min(1, pass.t / pass.dur), h = hand();

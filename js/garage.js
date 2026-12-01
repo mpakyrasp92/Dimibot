@@ -3,14 +3,15 @@ window.DB = window.DB || {};
 (function () {
   const $ = s => document.querySelector(s);
   const PR = DB.progress, V = DB.voice, R = () => DB.robot;
-  const KINDS = [['shirt', 'Φανέλα', '🏀'], ['color', 'Χρώμα', '🎨'], ['eyes', 'Μάτια', '👀'], ['hat', 'Καπέλα', '🎩'], ['back', 'Πλάτη', '🎒'], ['dance', 'Χοροί', '🕺'], ['scene', 'Σκηνικό', '🌌']];
+  const KINDS = [['shirt', 'Φανέλα', '🏀'], ['tattoo', 'Τατουάζ', '🌟'], ['color', 'Χρώμα', '🎨'], ['eyes', 'Μάτια', '👀'], ['hat', 'Καπέλα', '🎩'], ['back', 'Πλάτη', '🎒'], ['dance', 'Χοροί', '🕺'], ['scene', 'Σκηνικό', '🌌']];
   let kind = 'shirt', armed = null;
+  const pick2 = a => a[Math.floor(Math.random() * a.length)];
 
   function draw() {
     $('#gTabs').innerHTML = KINDS.map(([k, n, e]) => `<button class="gtab" data-k="${k}" aria-pressed="${k === kind}"><span>${e}</span>${n}</button>`).join('');
     const lvl = PR.levelInfo().level, L = PR.look(), stars = PR.data.stars;
     $('#gGrid').innerHTML = PR.ITEMS[kind].map(it => {
-      const own = PR.owns(kind, it.id), on = L[kind] === it.id, lock = (it.lvl || 1) > lvl;
+      const own = PR.owns(kind, it.id), on = kind === 'tattoo' ? PR.wornTat(it.id) : L[kind] === it.id, lock = (it.lvl || 1) > lvl;
       const tag = on ? '<b class="tag on">✓</b>' : own ? '' : lock ? `<b class="tag lock">🔒 Επ. ${it.lvl}</b>` : `<b class="tag price${stars >= it.price ? '' : ' poor'}">⭐ ${it.price}</b>`;
       return `<button class="gItem${on ? ' on' : ''}${lock ? ' locked' : ''}${armed === it.id ? ' armed' : ''}" data-id="${it.id}">${DB.mission.itemPreview(kind, it)}<span class="gName">${it.name}</span>${tag}${armed === it.id ? '<span class="buy">Αγόρασέ το!</span>' : ''}</button>`;
     }).join('');
@@ -21,6 +22,7 @@ window.DB = window.DB || {};
     if (PR.owns(kind, id)) {
       armed = null; PR.wear(kind, id); V.sfx.pop(); draw();
       if (kind === 'dance') return DB.app.run(() => R().run('DANCE'));
+      if (kind === 'tattoo') return DB.app.run(() => R().say(PR.wornTat(id) ? pick2(['Κόλλησε! Τι ωραίο τατουάζ!', 'Ουάου, μου πάει τέλεια!', 'Τώρα είμαι ρομπότ-ροκ σταρ!']) : 'Το ξεκόλλησα. Πάτα το ξανά για να το κολλήσεις!'));
       return DB.app.run(async () => { await R().run(kind === 'shirt' ? 'DUNK' : kind === 'hat' || kind === 'back' ? 'SPIN' : 'HAPPY'); await R().say(['Ουάου! Μου πάει τέλεια!', 'Σούπερ στιλ!', 'Είμαι το πιο κουλ ρομπότ της γειτονιάς!'][Math.floor(Math.random() * 3)]); });
     }
     if ((it.lvl || 1) > lvl) { V.sfx.wrong(); return DB.app.run(() => R().say(`Αυτό ξεκλειδώνει στο επίπεδο ${it.lvl}! Μάζεψε αστέρια στις αποστολές για να ανέβεις!`)); }

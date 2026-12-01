@@ -98,8 +98,8 @@ window.DB = window.DB || {};
     </defs>
     <ellipse class="shadow" cx="200" cy="476" rx="112" ry="14" fill="rgba(0,0,0,.28)"/>
     <g class="floaty"><g class="part p-bot" style="transform-origin:200px 470px">
-      <g class="part p-legL" style="transform-origin:172px 386px"><rect x="154" y="376" width="36" height="66" rx="18" fill="url(#gBody)"/><rect x="144" y="428" width="54" height="32" rx="16" fill="url(#gAcc)"/><ellipse cx="160" cy="436" rx="8" ry="4" fill="#fff" opacity=".45"/></g>
-      <g class="part p-legR" style="transform-origin:228px 386px"><rect x="210" y="376" width="36" height="66" rx="18" fill="url(#gBody)"/><rect x="202" y="428" width="54" height="32" rx="16" fill="url(#gAcc)"/><ellipse cx="218" cy="436" rx="8" ry="4" fill="#fff" opacity=".45"/></g>
+      <g class="part p-legL" style="transform-origin:172px 386px"><rect x="154" y="376" width="36" height="66" rx="18" fill="url(#gBody)"/><rect x="144" y="428" width="54" height="32" rx="16" fill="url(#gAcc)"/><ellipse cx="160" cy="436" rx="8" ry="4" fill="#fff" opacity=".45"/><g class="accShortsL"></g><g class="tat tat-tL"></g></g>
+      <g class="part p-legR" style="transform-origin:228px 386px"><rect x="210" y="376" width="36" height="66" rx="18" fill="url(#gBody)"/><rect x="202" y="428" width="54" height="32" rx="16" fill="url(#gAcc)"/><ellipse cx="218" cy="436" rx="8" ry="4" fill="#fff" opacity=".45"/><g class="accShortsR"></g><g class="tat tat-tR"></g></g>
       <g class="part p-upper" style="transform-origin:200px 420px">
         <g class="accBack"></g>
         <rect x="182" y="240" width="36" height="30" rx="10" fill="#A9B8CA"/>
@@ -109,8 +109,10 @@ window.DB = window.DB || {};
         <rect x="166" y="310" width="68" height="14" rx="7" fill="#fff" opacity=".22"/>
         <circle class="core ef" cx="200" cy="340" r="13" filter="url(#glow)"/></g>
         <g class="accShirt"></g>
-        <g class="part p-armL" style="transform-origin:128px 292px"><rect x="96" y="290" width="32" height="84" rx="16" fill="url(#gBody)"/><rect x="96" y="326" width="32" height="10" fill="url(#gAcc)"/><circle cx="112" cy="380" r="20" fill="url(#gAcc)"/><circle cx="105" cy="373" r="6" fill="#fff" opacity=".45"/><circle cx="128" cy="292" r="19" fill="url(#gAcc)"/><circle cx="121" cy="285" r="6" fill="#fff" opacity=".45"/></g>
-        <g class="part p-armR" style="transform-origin:272px 292px"><rect x="272" y="290" width="32" height="84" rx="16" fill="url(#gBody)"/><rect x="272" y="326" width="32" height="10" fill="url(#gAcc)"/><circle cx="288" cy="380" r="20" fill="url(#gAcc)"/><circle cx="281" cy="373" r="6" fill="#fff" opacity=".45"/><circle cx="272" cy="292" r="19" fill="url(#gAcc)"/><circle cx="265" cy="285" r="6" fill="#fff" opacity=".45"/></g>
+        <g class="accShortsTop"></g>
+        <g class="tat tat-body"></g>
+        <g class="part p-armL" style="transform-origin:128px 292px"><rect x="96" y="290" width="32" height="84" rx="16" fill="url(#gBody)"/><rect x="96" y="326" width="32" height="10" fill="url(#gAcc)"/><circle cx="112" cy="380" r="20" fill="url(#gAcc)"/><circle cx="105" cy="373" r="6" fill="#fff" opacity=".45"/><circle cx="128" cy="292" r="19" fill="url(#gAcc)"/><circle cx="121" cy="285" r="6" fill="#fff" opacity=".45"/><g class="tat tat-aL"></g></g>
+        <g class="part p-armR" style="transform-origin:272px 292px"><rect x="272" y="290" width="32" height="84" rx="16" fill="url(#gBody)"/><rect x="272" y="326" width="32" height="10" fill="url(#gAcc)"/><circle cx="288" cy="380" r="20" fill="url(#gAcc)"/><circle cx="281" cy="373" r="6" fill="#fff" opacity=".45"/><circle cx="272" cy="292" r="19" fill="url(#gAcc)"/><circle cx="265" cy="285" r="6" fill="#fff" opacity=".45"/><g class="tat tat-aR"></g></g>
         <g class="part p-head" style="transform-origin:200px 256px">
           <g class="ant"><path d="M200 64 V30" stroke="#9FB0C4" stroke-width="7" stroke-linecap="round"/><circle class="bulb ef" cx="200" cy="24" r="12" filter="url(#glow)"/></g>
           <circle cx="92" cy="160" r="25" fill="url(#gAcc)"/><circle cx="308" cy="160" r="25" fill="url(#gAcc)"/>
@@ -121,6 +123,7 @@ window.DB = window.DB || {};
           <g transform="translate(236 154)"><g class="eyeIn eyeR" filter="url(#glow)"></g></g>
           <ellipse class="cheek" cx="140" cy="192" rx="14" ry="7"/><ellipse class="cheek" cx="260" cy="192" rx="14" ry="7"/>
           <g transform="translate(200 198)"><g class="mouth" filter="url(#glow)"></g></g>
+          <g class="tat tat-head"></g>
           <g class="accHat"></g>
         </g>
       </g>
@@ -141,6 +144,19 @@ window.DB = window.DB || {};
     const sh = L.shirt && L.shirt !== 'none' ? PR.find('shirt', L.shirt) : null;
     q('.chest').style.display = sh ? 'none' : '';
     q('.accShirt').innerHTML = sh ? shirtSvg(sh.c[0], sh.c[1], String(DB.settings.jersey || 7).slice(0, 2)) : '';
+    // σορτς της ομάδας (μαζί με τη φανέλα)
+    const shorts = (x, side) => sh ? `<rect x="${x}" y="396" width="46" height="36" rx="10" fill="${sh.c[0]}" stroke="${sh.c[1]}" stroke-width="3"/><rect x="${side ? x + 36 : x + 2}" y="398" width="8" height="32" rx="3" fill="${sh.c[1]}"/>` : '';
+    q('.accShortsL').innerHTML = shorts(149, 0); q('.accShortsR').innerHTML = shorts(205, 1);
+    q('.accShortsTop').innerHTML = sh ? `<path d="M128 384 Q200 404 272 384 L268 428 Q236 436 206 428 L200 412 L194 428 Q164 436 132 428 Z" fill="${sh.c[0]}" stroke="${sh.c[1]}" stroke-width="4"/><path d="M132 392 L134 426 M268 392 L266 426" stroke="${sh.c[1]}" stroke-width="7"/><path d="M130 388 Q200 408 270 388" stroke="${sh.c[1]}" stroke-width="5" fill="none"/>` : '';
+    // τατουάζ-αυτοκόλλητα: μπαίνουν με τη σειρά στο δεξί χέρι, αριστερό χέρι, κοιλιά, κεφάλι, πόδια
+    const SLOTS = [['aR', 288, 352], ['aL', 112, 352], ['body', 232, 300], ['head', 130, 100], ['tL', 168, 446], ['tR', 232, 446]];
+    wrap.querySelectorAll('.tat').forEach(g => { g.innerHTML = ''; });
+    (L.tattoos || []).forEach((id, i) => {
+      const it = PR.find('tattoo', id), s = SLOTS[i]; if (!it || !s) return;
+      const inner = id === 'number' ? `<text x="${s[1]}" y="${s[2] + 9}" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="26" fill="#1D4E9E" stroke="#FFD200" stroke-width="3" paint-order="stroke">${String(DB.settings.jersey == null ? 7 : DB.settings.jersey).slice(0, 2)}</text>`
+        : `<text x="${s[1]}" y="${s[2] + 10}" text-anchor="middle" font-size="28" font-family="Noto Color Emoji,Apple Color Emoji,Segoe UI Emoji,sans-serif">${it.e}</text>`;
+      q('.tat-' + s[0]).innerHTML = `<g transform="rotate(${[-10, 8, -6, -14, 6, -8][i]} ${s[1]} ${s[2]})" opacity=".92">${inner}</g>`;
+    });
     const stage = wrap.closest('.stage'); if (stage) stage.dataset.scene = L.scene;
     document.documentElement.dataset.scene = L.scene;
   }

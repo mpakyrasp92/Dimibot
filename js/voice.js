@@ -15,7 +15,7 @@ window.DB = window.DB || {};
   if (hasTTS) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  let talking = null; // callback(on) για το στόμα του ρομπότ
+  let talking0 = null; const talking = on => { if (on && DB.voice) DB.voice.lastStart = performance.now(); talking0 && talking0(on); }; // στόμα του ρομπότ + χρόνος έναρξης ομιλίας
 
   /* ================= Φωνή Gemini (πιο ζωντανή, παιδική) =================
      Κάθε φράση γίνεται ήχος από το Gemini TTS. Οι φράσεις που επαναλαμβάνονται (γράμματα, αριθμοί,
@@ -133,8 +133,10 @@ window.DB = window.DB || {};
       if (!t || !/[\p{L}\p{N}]/u.test(t)) return;
       const fast = !chat && S.ttsWait !== true;
       if (fast && !(await isCached(t))) { bgFetch(t); return deviceSpeak(text); }
-      if (chat && S.ttsWait !== true && !(await isCached(t))) { // συζήτηση: περιμένει τη φωνή Gemini το πολύ 2,5 δευτ.
-        const ready = await Promise.race([getAudio(t).then(() => true, () => false), wait(2500).then(() => false)]);
+      const cap = S.chatVoice === 'fast' ? 0 : S.chatVoice === 'kid' ? 3000 : 1000;
+      if (chat && S.ttsWait !== true && !(await isCached(t))) { // συζήτηση: περιμένει τη φωνή Gemini λίγο, μετά μιλάει με του tablet
+        if (!cap) { bgFetch(t); return deviceSpeak(text); }
+        const ready = await Promise.race([getAudio(t).then(() => true, () => false), wait(cap).then(() => false)]);
         if (!ready) { cloud.slow = (cloud.slow || 0) + 1; return deviceSpeak(text); }
       }
       cloudStop(); if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {}
@@ -148,7 +150,7 @@ window.DB = window.DB || {};
 
   async function deviceSpeak(text) {
     const parts = String(text).split(/(\{[^}]+\})/).filter(Boolean);
-    if (hasTTS) try { speechSynthesis.cancel(); } catch (e) {}
+    if (hasTTS) try { const busy = speechSynthesis.speaking || speechSynthesis.pending; speechSynthesis.cancel(); if (busy) await wait(90); } catch (e) {} // στο Android, speak αμέσως μετά από cancel «χάνεται»
     talking && talking(true);
     try {
       for (const p of parts) {
@@ -157,6 +159,7 @@ window.DB = window.DB || {};
       }
     } finally { talking && talking(false); }
   }
+  const keep = [];
   function one(text, en) {
     text = text.trim(); if (!text || !/[\p{L}\p{N}]/u.test(text)) return Promise.resolve();
     const guess = Math.max(900, text.length * 75);
@@ -164,7 +167,7 @@ window.DB = window.DB || {};
     return new Promise(res => {
       let done = false; const end = () => { if (!done) { done = true; res(); } };
       try {
-        const u = new SpeechSynthesisUtterance(text);
+        const u = new SpeechSynthesisUtterance(text); keep.push(u); if (keep.length > 8) keep.shift(); // κρατάμε αναφορά: αλλιώς το Chrome το «πετάει» και δεν μιλάει
         if (en) { u.lang = 'en-US'; if (english) u.voice = english; u.rate = 0.85; u.pitch = Math.min(1.4, +S.pitch || 1.4); }
         else { u.lang = 'el-GR'; if (greek) u.voice = greek; u.pitch = +S.pitch || 1.5; u.rate = +S.rate || 1; }
         u.onend = end; u.onerror = end;
@@ -178,16 +181,31 @@ window.DB = window.DB || {};
 
   /* Ακούει μία φράση. lang: 'el-GR' ή 'en-US'. Επιστρέφει το κείμενο ή '' */
   let current = null;
-  function listen(lang = 'el-GR') {
+  function listen(lang = 'el-GR', onPartial) {
     return new Promise((res, rej) => {
       if (!Rec) return rej(new Error('no-stt'));
       const r = new Rec(); current = r;
-      r.lang = lang; r.interimResults = false; r.maxAlternatives = 3; r.continuous = false;
-      let text = '';
-      r.onresult = e => { const alts = e.results[0] ? [...e.results[0]].map(a => a.transcript) : []; text = alts.join(' | '); };
-      r.onerror = e => { current = null; if (e.error === 'no-speech' || e.error === 'aborted') res(''); else rej(new Error(e.error)); };
-      r.onend = () => { current = null; res(text); };
-      try { r.start(); setTimeout(() => { try { r.stop(); } catch (e) {} }, 8000); } catch (e) { rej(e); }
+      r.lang = lang; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+      let text = '', partial = '', quiet = null, done = false;
+      const finish = t => { if (done) return; done = true; clearTimeout(quiet); clearTimeout(hard); current = null; res(t); };
+      r.onresult = e => {
+        let fin = '', inter = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const R0 = e.results[i];
+          if (R0.isFinal) fin += (fin ? ' ' : '') + [...R0].map(a => a.transcript).join(' | ');
+          else inter += R0[0].transcript;
+        }
+        if (fin) text = fin;
+        partial = (text ? text.split(' | ')[0] + ' ' : '') + inter;
+        onPartial && onPartial(partial.trim());
+        // σταματάει γρήγορα όταν το παιδί σταματήσει να μιλάει (χωρίς να περιμένει τη σιωπή του Android)
+        clearTimeout(quiet);
+        quiet = setTimeout(() => { try { r.stop(); } catch (x) {} }, fin ? 450 : 1100);
+      };
+      r.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') finish(text || partial.trim()); else { done = true; clearTimeout(hard); current = null; rej(new Error(e.error)); } };
+      r.onend = () => finish(text || partial.trim());
+      const hard = setTimeout(() => { try { r.stop(); } catch (x) {} }, 9000);
+      try { r.start(); } catch (e) { done = true; clearTimeout(hard); rej(e); }
     });
   }
 
@@ -242,7 +260,7 @@ window.DB = window.DB || {};
   function stopSong() { songTimers.forEach(clearTimeout); songTimers = []; }
 
   DB.voice = { speak, stop, prefetch, VOICES, cloudOn, clearCache() { mem.clear(); cacheDb().then(d => { if (d) try { d.transaction('a', 'readwrite').objectStore('a').clear(); } catch (e) {} }); }, listen, keepAlive, sfx, song, stopSong, tone,
-    onTalking(fn) { talking = fn; },
+    onTalking(fn) { talking0 = fn; },
     greekVoices: () => (hasTTS ? speechSynthesis.getVoices() : []).filter(v => /^el/i.test(v.lang)).map(v => v.name), repick: pickVoices,
     canListen: !!Rec, canSpeak: hasTTS,
     voiceName: () => (greek ? greek.name : 'καμία ελληνική φωνή') + ' / ' + (english ? english.name : 'καμία αγγλική φωνή') };

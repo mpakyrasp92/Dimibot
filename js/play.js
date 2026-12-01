@@ -167,9 +167,24 @@ window.DB = window.DB || {};
     if (g === 'sortg') r = await A.sort(area, alive, P.lv.world, Math.floor(Math.random() * 8));
     if (g === 'hoopg') {
       const best = P.bestHoops || 0, lv = Math.min(5, 1 + Math.floor(best / 14));
-      el.innerHTML = `<div class="hoopsStart"><div class="emo huge">🏀</div><h2>Αγώνας σουτ!</h2><p>45 δευτερόλεπτα. Πόσους πόντους θα βάλεις;</p><p class="note">🏆 Ρεκόρ: <b>${best}</b> πόντοι · Επίπεδο ${lv}</p><button class="go big" data-go>Πάμε!</button></div>`;
-      await new Promise(res => { el.querySelector('[data-go]').onclick = res; });
+      el.innerHTML = `<div class="hoopsStart"><div class="emo huge">🏀</div><h2>Μπάσκετ!</h2>
+        <div class="row center"><button class="go big" data-go="live">🏟️ Αγώνας 5 με 5</button><button class="go big" data-go="shots">🎯 Διαγωνισμός σουτ</button></div>
+        <p class="note">🏆 Ρεκόρ στα σουτ: <b>${best}</b> πόντοι</p></div>`;
+      const kind = await new Promise(res => { el.querySelector('.row').onclick = e => { const b = e.target.closest('[data-go]'); if (b) res(b.dataset.go); }; });
       if (!alive()) return;
+      if (kind === 'live') {
+        el.innerHTML = '<div class="mArea free"></div>';
+        const C = DB.career, T = DB.content.pick(C.TEAMS);
+        const lr = await DB.live.play(el.firstChild, alive, { me: C.mePlayer(), mates: [{ name: 'DimiBot', n: 0, e: '🤖' }, ...C.squadPlayers(3)], opps: C.oppPlayers(T.id), opp: T, poss: 5, lv: 1 });
+        if (!lr || !alive()) return;
+        const win = lr.ours >= lr.theirs;
+        el.innerHTML = `<div class="again"><span class="emo">${win ? '🏆' : '💪'}</span><h2>${lr.ours} – ${lr.theirs}</h2><p>${win ? 'ΝΙΚΗ!' : 'Καλή προσπάθεια!'} ${lr.made} καλάθια, ${lr.steals} κλεψίματα</p><button class="go big" data-again>🔁 Ξανά!</button></div>`;
+        el.querySelector('[data-again]').onclick = () => freePlay(g);
+        if (win) R().confetti(120);
+        R().say(win ? `Νικήσαμε τους ${T.name}! Τι παιχνίδι!` : 'Χάσαμε για λίγο! Πάμε ρεβάνς;', { chat: false });
+        DB.log.add('freeplay'); if (capped('freeplay', 5)) { PR.addStars(1, 'free'); DB.ui.flyStar(el); }
+        return;
+      }
       el.innerHTML = '<div class="mArea free"></div>';
       r = await DB.hoops.play(el.firstChild, alive, { mode: 'time', secs: 45, lv, mates: DB.career.squadPlayers(5), me: DB.career.mePlayer(), opp: DB.content.pick(['🦖', '🦈', '🐻', '🦅', '🐉']) });
       if (r) { const rec = r.points > best; if (rec) { P.bestHoops = r.points; PR.save(); }

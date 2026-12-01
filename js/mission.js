@@ -45,7 +45,7 @@ window.DB = window.DB || {};
         const learn = !practice && num < 2 && fresh.length;   // καινούργιες λέξεις μόνο στις 2 πρώτες αποστολές
         let words = (learn ? fresh.concat(review) : review).map(w => w[0]);
         if (words.length < 2) words = words.concat(C.WORDS.slice(0, 3).map(w => w[0])).slice(0, 3);
-        steps.push({ cat, items: learn ? ['words', pickOne(['bubbles', 'pairsE'])] : [pickOne(['bubbles', 'pairsE'])], fresh: learn ? fresh.map(w => w[0]) : [], words });
+        steps.push({ cat, items: learn ? ['words', pickOne(['bubbles', 'pairsE']), 'phrase'] : ['phrase', pickOne(['bubbles', 'pairsE'])], fresh: learn ? fresh.map(w => w[0]) : [], words });
       }
       if (cat === 'world') steps.push({ cat, items: [fresh(['hunt', 'sort', 'shadow', 'colormix', 'sizeOrder']), fresh(['fact', 'pattern', 'odd', 'truth', 'opposite', 'feel'])] });
       if (cat === 'fun') steps.push({ cat, items: [fresh(['draw', 'story', 'move', 'shoot', 'draw', 'story'])] });
@@ -106,6 +106,7 @@ window.DB = window.DB || {};
     const X = DB.acts, lvl = s => P.lv[s] || 1;
     if (type === 'trace') { const pool = C.LETTERS.slice(0, Math.min(C.LETTERS.length, 6 + 3 * lvl('letters'))), l = pool[Math.floor(Math.random() * pool.length)]; return game(DB.draw.trace(area(), alive, l[0], { label: 'το γράμμα', sayGlyph: l[1], say: `Το ${l[1]}, όπως ${l[2]}!` }), my, 'Τι ωραίο γράψιμο!'); }
     if (type === 'traceN') { const n = 1 + Math.floor(Math.random() * Math.min(9, 3 + 2 * lvl('numbers'))); return game(DB.draw.trace(area(), alive, String(n), { label: 'τον αριθμό', sayGlyph: C.NUM[n] }), my, 'Σαν αληθινός μαθηματικός!'); }
+    if (type === 'phrase') return game(DB.phrases.card(area(), alive), my, '{Well done!}');
     if (type === 'syllable') return choice(X.syllableQ(lvl('letters')), my);
     if (type === 'rhyme') return choice(X.rhymeQ(), my);
     if (type === 'teamMath') return choice(X.teamMathQ(lvl('numbers')), my);
@@ -288,10 +289,11 @@ window.DB = window.DB || {};
     if (kind === 'color') return `<span class="sw big" style="background:linear-gradient(${it.c[0]},${it.c[1]})"></span>`;
     if (kind === 'eyes') return `<span class="sw big eye" style="--e:${it.c}"></span>`;
     if (kind === 'scene') return `<span class="sw big scene sc-${it.id}"></span>`;
+    if (kind === 'tattoo') return `<span class="emo tat">${it.id === 'number' ? '<b class="tatN">' + String(S.jersey == null ? 7 : S.jersey) + '</b>' : it.e}</span>`;
     if (kind === 'shirt' && it.c) return `<span class="jersey" style="--j1:${it.c[0]};--j2:${it.c[1]}">${String(S.jersey || 7).slice(0, 2)}</span>`;
     return `<span class="emo">${it.e}</span>`;
   }
-  const KIND = { shirt: 'Νέα φανέλα', color: 'Νέο χρώμα', eyes: 'Νέα μάτια', hat: 'Νέο καπέλο', back: 'Νέο αξεσουάρ', dance: 'Νέος χορός', scene: 'Νέο σκηνικό' };
+  const KIND = { tattoo: 'Νέο τατουάζ-αυτοκόλλητο', shirt: 'Νέα φανέλα', color: 'Νέο χρώμα', eyes: 'Νέα μάτια', hat: 'Νέο καπέλο', back: 'Νέο αξεσουάρ', dance: 'Νέος χορός', scene: 'Νέο σκηνικό' };
   async function chest() {
     const my = token;
     area().innerHTML = `<div class="chestCard"><button class="chestBtn" id="chest" aria-label="Άνοιξε το σεντούκι"><span class="emo">🎁</span></button><p class="note">Πάτα το δώρο!</p></div>`;

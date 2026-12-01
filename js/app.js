@@ -136,21 +136,31 @@ window.DB = window.DB || {};
   let fi = 0;
   async function converse(text) {
     setMic('think'); R.eyes('focus');
+    const T0 = performance.now(); let tAi = 0, tVoice = 0;
     const q = []; let done = false, wake = null, said = '', spoke = false;
     let filler = setTimeout(() => { if (!spoke) { R.setBubble(FILLERS[fi % FILLERS.length]); V.speak(FILLERS[fi++ % FILLERS.length], { chat: true }); } }, 1200);
     const speaker = (async () => {
       for (;;) {
-        if (q.length) { const s = q.shift(); if (!spoke) { spoke = true; clearTimeout(filler); setMic('idle'); R.eyes('normal'); } said += (said ? ' ' : '') + s; R.setBubble(said.replace(/[{}]/g, '')); await V.speak(s, { chat: true }); continue; }
+        if (q.length) { const s = q.shift(); if (!spoke) { spoke = true; clearTimeout(filler); setMic('idle'); R.eyes('normal'); } said += (said ? ' ' : '') + s; R.setBubble(said.replace(/[{}]/g, '')); const vs = V.speak(s, { chat: true }); if (!tVoice) { const st0 = V.lastStart; const chk = setInterval(() => { if (V.lastStart !== st0) { tVoice = V.lastStart; clearInterval(chk); timing(); } }, 50); setTimeout(() => clearInterval(chk), 8000); } await vs; continue; }
         if (done) return; await new Promise(r => { wake = r; });
       }
     })();
-    const r = await A.chat(text, s => { q.push(s); V.prefetch(s, true); if (wake) { const w = wake; wake = null; w(); } });
+    let r = null;
+    r = await A.chat(text, s => { if (!tAi) tAi = performance.now(); q.push(s); V.prefetch(s, true); if (wake) { const w = wake; wake = null; w(); } });
+    if (!tAi) tAi = performance.now();
     clearTimeout(filler); done = true; if (wake) { const w = wake; wake = null; w(); }
     setMic('idle'); R.eyes('normal');
     const act = r.action ? R.run(r.action) : Promise.resolve();
     if (r.streamed && spoke) await Promise.all([speaker, act]);
     else { await speaker; await Promise.all([R.say(r.text, { chat: true }), act]); }
+    if (!tVoice && V.lastStart > T0) { tVoice = V.lastStart; timing(); }
+    if (r.practice && DB.phrases) await DB.phrases.practiceVoice(r.practice);
     hudAi();
+    function timing() {
+      const st = DB.ai_stats || (DB.ai_stats = {});
+      st.tl = { ai: ((tAi - T0) / 1000).toFixed(1), voice: tVoice ? ((tVoice - tAi) / 1000).toFixed(1) : '-', total: tVoice ? ((tVoice - T0) / 1000).toFixed(1) : '-', local: !!(r && r.local), at: new Date().toLocaleTimeString('el-GR') };
+      chips();
+    }
   }
   $('#micBtn').addEventListener('click', () => {
     if (app.view === 'mission') { MI.pause(); }
@@ -160,7 +170,7 @@ window.DB = window.DB || {};
       if (!S.aiOn) { await R.say('Η κουβεντούλα είναι κλειστή τώρα. Πάμε για αποστολή;'); return; }
       V.stop(); setMic('listen'); R.eyes('surprise'); R.setBubble('Σε ακούω…');
       let text = '';
-      try { text = await V.listen(); } catch (e) { setMic('idle'); R.eyes('normal'); await R.say(e.message === 'not-allowed' ? 'Πρέπει να μου δώσεις άδεια για το μικρόφωνο.' : 'Δεν μπόρεσα να ακούσω. Ξαναδοκιμάζουμε;'); return; }
+      try { text = await V.listen('el-GR', t => { if (t) R.setBubble('«' + t + '…»'); }); } catch (e) { setMic('idle'); R.eyes('normal'); await R.say(e.message === 'not-allowed' ? 'Πρέπει να μου δώσεις άδεια για το μικρόφωνο.' : 'Δεν μπόρεσα να ακούσω. Ξαναδοκιμάζουμε;'); return; }
       text = text.split(' | ')[0]; R.eyes('normal');
       if (!text.trim()) { setMic('idle'); await R.say('Δεν σε άκουσα καλά. Πάτα το κουμπί και μίλα μου πιο δυνατά!'); return; }
       R.setBubble('«' + text + '»');
@@ -241,12 +251,12 @@ window.DB = window.DB || {};
   bindVal('#pApprove', 'approve'); bindVal('#pTeam', 'teamName', x => x.trim() || 'DimiBots'); bindVal('#pJersey', 'jersey', x => Math.max(0, Math.min(99, parseInt(x) || 0)), () => R.applyLook()); bindVal('#pSongs', 'songs'); bindVal('#pMaxM', 'maxMissions', x => Math.max(1, Math.min(15, +x || 5)));
   $('#pKeep').addEventListener('change', e => { S.keepAlive = e.target.checked; S.save(); V.keepAlive(S.keepAlive); });
   $('#pVoiceTest').addEventListener('click', () => R.say(`Γεια σου ${S.childName}! Είμαι ο DimiBot! Πάμε για αποστολή; And my English: {Hello, my friend!}`, { chat: true }).then(fillVoice));
-  bindVal('#pTtsEngine', 'ttsEngine', x => x, fillVoice); bindVal('#pTtsRate', 'ttsRate', Number); bindVal('#pTtsRobot', 'ttsRobot'); bindVal('#pTtsWait', 'ttsWait'); bindVal('#pTtsScope', 'ttsScope');
+  bindVal('#pTtsEngine', 'ttsEngine', x => x, fillVoice); bindVal('#pTtsRate', 'ttsRate', Number); bindVal('#pTtsRobot', 'ttsRobot'); bindVal('#pTtsWait', 'ttsWait'); bindVal('#pTtsScope', 'ttsScope'); bindVal('#pChatVoice', 'chatVoice');
   bindVal('#pDevVoice', 'deviceVoice', x => x, () => V.repick());
   $('#pTtsVoices').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; S.ttsVoice = b.dataset.v; S.save(); fillVoice(); R.say(`Γεια! Αυτή είναι η φωνή «${b.dataset.n}». Σου αρέσει;`, { chat: true }).then(fillVoice); });
   $('#pTtsClear').addEventListener('click', () => { V.clearCache(); $('#pTtsInfo').textContent = 'Οι αποθηκευμένες φράσεις σβήστηκαν.'; });
   function fillVoice() {
-    $('#pTtsEngine').value = S.ttsEngine || 'gemini'; $('#pTtsRate').value = S.ttsRate || 1.08; $('#pTtsRobot').checked = !!S.ttsRobot; $('#pTtsWait').checked = !!S.ttsWait; $('#pTtsScope').value = S.ttsScope || 'all';
+    $('#pTtsEngine').value = S.ttsEngine || 'gemini'; $('#pTtsRate').value = S.ttsRate || 1.08; $('#pTtsRobot').checked = !!S.ttsRobot; $('#pTtsWait').checked = !!S.ttsWait; $('#pTtsScope').value = S.ttsScope || 'all'; $('#pChatVoice').value = S.chatVoice || 'auto';
     $('#pTtsVoices').innerHTML = V.VOICES.map(([v, n]) => `<button class="ghost sm${(S.ttsVoice || 'Leda') === v ? ' sel' : ''}" data-v="${v}" data-n="${n}">${n}</button>`).join('');
     $('#pGemVoice').hidden = S.ttsEngine === 'device';
     const dv = V.greekVoices(); $('#pDevVoice').innerHTML = '<option value="">Αυτόματα</option>' + dv.map(n => `<option ${n === S.deviceVoice ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -331,11 +341,14 @@ window.DB = window.DB || {};
   }
   function fillMemory() {
     const M = DB.memory;
+    $('#pPhr').innerHTML = DB.phrases.parentHtml();
     $('#pPending').innerHTML = M.pending.map((t, i) => `<div class="pending"><span>Ο DimiBot θέλει να θυμάται: «${esc(t)}»</span><button class="ghost sm" data-ok="${i}">Έγκριση</button><button class="ghost sm" data-no="${i}">Απόρριψη</button></div>`).join('');
     $('#pMem').innerHTML = `<div class="mem"><b>Όνομα</b><span>${esc(S.childName)}</span></div>` + M.items.map((m, i) => `<div class="mem"><b>${esc(m.k)}</b><span>${esc(m.v)}</span><button class="ghost sm" data-del="${i}">Διαγραφή</button></div>`).join('');
   }
   $('#pPending').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.ok) DB.memory.approve(+b.dataset.ok); else DB.memory.reject(+b.dataset.no); fillMemory(); });
   $('#pMem').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (b) { DB.memory.remove(+b.dataset.del); fillMemory(); } });
+  $('#pPhr').addEventListener('click', e => { const b = e.target.closest('[data-phdel]'); if (b) { DB.phrases.delCustom(b.dataset.phdel); fillMemory(); } });
+  $('#pPhrAdd').addEventListener('click', () => { const en = $('#pPhrEn').value.trim(), gr = $('#pPhrGr').value.trim(); if (!en || !gr) return; DB.phrases.addCustom(en, gr); $('#pPhrEn').value = $('#pPhrGr').value = ''; fillMemory(); });
   $('#pMemAdd').addEventListener('click', () => { const k = $('#pMemK').value.trim(), v = $('#pMemV').value.trim(); if (!k || !v) return; DB.memory.add(k, v); $('#pMemK').value = $('#pMemV').value = ''; fillMemory(); });
   const CAT_N = { routine: 'Ρουτίνες', letters: 'Γράμματα & αριθμοί', english: 'Αγγλικά', world: 'Κόσμος & σκέψη', fun: 'Δημιουργία & κίνηση (ζωγραφική, ιστορίες, μπάσκετ)' };
   $('#pCats').addEventListener('change', e => { const k = e.target.dataset.cat; if (k) { S.cats[k] = e.target.checked; S.save(); } });
@@ -350,6 +363,7 @@ window.DB = window.DB || {};
     const lines = DB.log.todayLines(); $('#pLog').innerHTML = lines.length ? lines.map(esc).join('<br>') : 'Τίποτα ακόμα σήμερα.';
     const st = DB.ai_stats || {};
     if (st.last) $('#pLog').innerHTML += `<br><span class="note">Τελευταία απάντηση AI: ${esc(st.last)} (${esc(st.provider || '')}), πρώτη λέξη σε ${(st.ms / 1000).toFixed(1)} δευτ.</span>`;
+    if (st.tl) $('#pLog').innerHTML += `<br><span class="note">⏱️ Τελευταία κουβέντα (${esc(st.tl.at)}): ${st.tl.local ? 'τοπική απάντηση' : 'απάντηση AI'} σε ${st.tl.ai} δευτ. · η φωνή ξεκίνησε ${st.tl.voice} δευτ. μετά · σύνολο ${st.tl.total} δευτ. από τη στιγμή που σταμάτησε να μιλάει.</span>`;
     if (A.lastError) $('#pLog').innerHTML += `<br><span class="note">Τελευταίο σφάλμα AI: ${esc(A.lastError)}</span>`;
     fillProgress(); fillRoutines(); fillMemory();
   }
@@ -370,7 +384,7 @@ window.DB = window.DB || {};
     const p = A.current(), el = $('#chipAi');
     const ok = p.id !== 'offline';
     const st = DB.ai_stats || {};
-    el.textContent = ok ? (st.err ? 'AI ⚠️' : 'AI ✓' + (st.ms ? ' ' + (st.ms / 1000).toFixed(1) + 'δ' : '')) : (S.provider !== 'offline' && S.aiOn && navigator.onLine !== false ? 'AI: χωρίς κλειδί' : 'AI: τοπικό');
+    el.textContent = ok ? (st.err ? 'AI ⚠️' : 'AI ✓' + (st.tl && st.tl.total !== '-' ? ' ' + st.tl.total + 'δ' : st.ms ? ' ' + (st.ms / 1000).toFixed(1) + 'δ' : '')) : (S.provider !== 'offline' && S.aiOn && navigator.onLine !== false ? 'AI: χωρίς κλειδί' : 'AI: τοπικό');
     el.className = 'chip ' + (ok && !st.err ? 'ok' : 'warn');
   }
   window.addEventListener('online', chips); window.addEventListener('offline', chips);

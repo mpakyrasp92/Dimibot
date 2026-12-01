@@ -51,6 +51,13 @@ window.DB = window.DB || {};
       { id: 'wave', name: 'Κύμα', e: '🌊', price: 10 },
       { id: 'spin', name: 'Σβούρα', e: '🌀', price: 14, lvl: 2 }
     ],
+    tattoo: [
+      { id: 'bball', name: 'Μπάλα', e: '🏀', price: 0 }, { id: 'star', name: 'Αστέρι', e: '⭐', price: 4 }, { id: 'bolt', name: 'Κεραυνός', e: '⚡', price: 4 },
+      { id: 'heart', name: 'Καρδιά', e: '❤️', price: 4 }, { id: 'fire', name: 'Φωτιά', e: '🔥', price: 5 }, { id: 'rainbow', name: 'Ουράνιο τόξο', e: '🌈', price: 5 },
+      { id: 'dino', name: 'Δεινόσαυρος', e: '🦖', price: 6 }, { id: 'spider', name: 'Αράχνη', e: '🕷️', price: 6 }, { id: 'rocket', name: 'Πύραυλος', e: '🚀', price: 6 },
+      { id: 'cat', name: 'Γατούλα', e: '🐱', price: 6 }, { id: 'dog', name: 'Σκυλάκι', e: '🐶', price: 6 }, { id: 'trophy', name: 'Κύπελλο', e: '🏆', price: 8, lvl: 2 },
+      { id: 'dragon', name: 'Δράκος', e: '🐉', price: 8, lvl: 2 }, { id: 'crown', name: 'Στεμματάκι', e: '👑', price: 10, lvl: 3 }, { id: 'number', name: 'Το νούμερό μου', e: '🔢', price: 6 }
+    ],
     scene: [
       { id: 'space', name: 'Διάστημα', price: 0 },
       { id: 'sunset', name: 'Ηλιοβασίλεμα', price: 10 },
@@ -60,14 +67,14 @@ window.DB = window.DB || {};
     ]
   };
   /* Το «σεντούκι» στο τέλος κάθε αποστολής δίνει δώρο το επόμενο από αυτή τη σειρά */
-  const GIFTS = ['hat:cap', 'color:green', 'dance:disco', 'back:cape', 'scene:sunset', 'eyes:lime', 'hat:headphones', 'color:orange', 'dance:wave',
+  const GIFTS = ['tattoo:star', 'hat:cap', 'tattoo:bolt', 'color:green', 'tattoo:heart', 'dance:disco', 'tattoo:fire', 'back:cape', 'tattoo:dino', 'scene:sunset', 'tattoo:rainbow', 'eyes:lime', 'tattoo:spider', 'hat:headphones', 'tattoo:rocket', 'color:orange', 'tattoo:cat', 'dance:wave', 'tattoo:dog', 'tattoo:number', 'tattoo:trophy', 'tattoo:dragon', 'tattoo:crown',
     'back:wings', 'scene:ocean', 'eyes:pink', 'hat:pirate', 'color:purple', 'hat:astro', 'back:jetpack', 'dance:spin', 'eyes:gold', 'scene:jungle',
     'color:red', 'hat:wizard', 'eyes:fire', 'scene:candy', 'color:midnight', 'eyes:white', 'hat:crown', 'color:gold'];
 
   const BASE = {
     stars: 0, total: 0, xp: 0, streak: 0, best: 0, lastDay: '', missions: 0, gift: 0,
-    owned: { color: ['blue'], eyes: ['cyan'], hat: ['none', 'band'], back: ['none'], dance: ['robot'], scene: ['space'], shirt: ['none', 'aek', 'peri'] },
-    look: { color: 'blue', eyes: 'cyan', hat: 'none', back: 'none', dance: 'robot', scene: 'space', shirt: 'none' },
+    owned: { color: ['blue'], eyes: ['cyan'], hat: ['none', 'band'], back: ['none'], dance: ['robot'], scene: ['space'], shirt: ['none', 'aek', 'peri'], tattoo: ['bball'] },
+    look: { color: 'blue', eyes: 'cyan', hat: 'none', back: 'none', dance: 'robot', scene: 'space', shirt: 'none', tattoos: [] },
     lv: { letters: 1, numbers: 1, english: 1, world: 1 },   // επίπεδο δυσκολίας ανά δεξιότητα (1–5)
     hist: { letters: [], numbers: [], english: [], world: [] },
     stat: { letters: [0, 0], numbers: [0, 0], english: [0, 0], world: [0, 0], routine: [0, 0] }, // [σωστά, προσπάθειες]
@@ -79,6 +86,8 @@ window.DB = window.DB || {};
   };
   const P = Object.assign(JSON.parse(JSON.stringify(BASE)), read('progress', {}));
   ['owned', 'look', 'lv', 'hist', 'stat', 'seen'].forEach(k => { P[k] = Object.assign({}, BASE[k], P[k]); });
+  if (!Array.isArray(P.look.tattoos)) P.look.tattoos = [];
+  if (!P.owned.tattoo) P.owned.tattoo = ['bball'];
   /* δώρο καλωσορίσματος μπάσκετ για όσους είχαν ήδη πρόοδο */
   if (!P.bball) { P.bball = 1; ['aek', 'peri'].forEach(i => { if (!P.owned.shirt.includes(i)) P.owned.shirt.push(i); }); if (!P.owned.hat.includes('band')) P.owned.hat.push('band'); P.owned.shirt = P.owned.shirt || ['none']; }
   const save = () => write('progress', P);
@@ -110,14 +119,18 @@ window.DB = window.DB || {};
     if ((it.lvl || 1) > levelInfo().level || P.stars < it.price) return false;
     P.stars -= it.price; own(kind, id); emit('stars', { n: -it.price }); return true;
   }
-  function wear(kind, id) { if (!owns(kind, id)) return; P.look[kind] = id; save(); emit('look', P.look); }
+  function wear(kind, id) {
+    if (!owns(kind, id)) return;
+    if (kind === 'tattoo') { const t = P.look.tattoos, i = t.indexOf(id); if (i >= 0) t.splice(i, 1); else { t.push(id); while (t.length > MAXTAT) t.shift(); } }   // τατουάζ: πολλά μαζί, πάτημα = κόλλα/ξεκόλλα
+    else P.look[kind] = id;
+    save(); emit('look', P.look);
+  }
   function nextGift() {
-    while (P.gift < GIFTS.length) {
-      const [k, id] = GIFTS[P.gift++].split(':');
-      if (!owns(k, id)) { own(k, id); save(); return { kind: k, item: find(k, id) }; }
-    }
+    for (const g of GIFTS) { const [k, id] = g.split(':'); if (find(k, id) && !owns(k, id)) { own(k, id); save(); return { kind: k, item: find(k, id) }; } }
     save(); return null;
   }
+  const MAXTAT = 6;
+  const wornTat = id => P.look.tattoos.includes(id);
 
   /* προσαρμοστική δυσκολία: πολλά σωστά → ανεβαίνει, πολλά λάθη → κατεβαίνει */
   function result(skill, ok) {
@@ -153,7 +166,7 @@ window.DB = window.DB || {};
   function wordSeen(w, ok) { const r = P.words[w] || (P.words[w] = { n: 0, ok: 0 }); r.n++; if (ok) r.ok++; save(); }
 
   DB.progress = {
-    ITEMS, GIFTS, data: P, save, levelInfo, addStars, addXp, find, owns, own, buy, wear, nextGift, result, missionDone,
+    ITEMS, GIFTS, wornTat, MAXTAT, data: P, save, levelInfo, addStars, addXp, find, owns, own, buy, wear, nextGift, result, missionDone,
     doneToday, rday, routineMark, routineApprove, routineUndo, wordSeen,
     look: () => P.look,
     on(fn) { listeners.push(fn); },

@@ -250,10 +250,10 @@ window.DB = window.DB || {};
         let c = 0; for (const j of pts) if (d[j * 4 + 3] > 0) c++;
         let out = 0; for (const j of outPts) if (d[j * 4 + 3] > 0) out++;
         const cov = c / pts.length;
-        bar.style.width = Math.round(Math.min(1, cov / .7) * 100) + '%';
+        bar.style.width = Math.round(Math.min(1, cov / .55) * 100) + '%';
         if (out > c * .9 && out > 25 && !warned) { warned = true; R().say('Προσπάθησε να μένεις πάνω στο γκρι γράμμα!'); }
-        if (cov >= .45) done.disabled = false;
-        if (cov >= .7 && !fin) win(cov);
+        if (cov >= .35) done.disabled = false;
+        if (cov >= .55 && !fin) win(cov);
       }
       async function win() {
         if (fin || !alive()) return; fin = true; V().sfx.right(); R().confetti(60, .5, .4); bar.style.width = '100%';

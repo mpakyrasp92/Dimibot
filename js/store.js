@@ -14,6 +14,8 @@ window.DB = window.DB || {};
     { id: 'toys', e: '🧸', label: 'Μάζεψα τα παιχνίδια μου', when: 'day', on: true },
     { id: 'hands', e: '🧼', label: 'Έπλυνα τα χέρια πριν το φαγητό', when: 'day', on: true },
     { id: 'help', e: '🤝', label: 'Βοήθησα στο σπίτι', when: 'day', on: false },
+    { id: 'hugBaby', e: '🤗', label: 'Έκανα αγκαλίτσα στον Μπέμπη', when: 'day', on: true },
+    { id: 'playBaby', e: '👶', label: 'Έπαιξα με τον Μπέμπη', when: 'day', on: true },
     { id: 'teethPm', e: '🪥', label: 'Βούρτσισα τα δόντια πριν τον ύπνο', when: 'evening', on: true },
     { id: 'bath', e: '🛁', label: 'Έκανα μπάνιο', when: 'evening', on: false }
   ];
@@ -54,6 +56,7 @@ window.DB = window.DB || {};
 
   const settings = Object.assign({}, DEFAULTS, read('settings', {}));
   settings.cats = Object.assign({}, DEFAULTS.cats, settings.cats);
+  if (!settings.babyAdded) { settings.babyAdded = 1; ['hugBaby', 'playBaby'].forEach(id => { if (!settings.routines.some(r => r.id === id)) settings.routines.push(ROUTINES.find(r => r.id === id)); }); write('settings', Object.assign({}, settings)); }
   settings.save = () => { const c = Object.assign({}, settings); delete c.save; write('settings', c); };
 
   /* Μνήμη: μόνο ό,τι εγκρίνει ο γονιός */

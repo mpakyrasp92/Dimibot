@@ -571,3 +571,32 @@ div.sub{border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:10px 1
   .draw.trace .dBox{height:clamp(220px,calc(100dvh - 920px),480px)}
   .dBox{max-height:calc(100dvh - 860px);min-height:240px}
 }
+/* αντίπαλοι */
+.pl.opp .plJ{background:var(--jc);border-color:#fff}.pl.opp .plJ b{color:#fff}.pl.opp .plH{border-color:var(--jc)}
+.five{align-items:center;gap:6px}.fSide{display:flex;gap:2px}.fVs{font:800 14px Manrope,sans-serif;color:#FFD200}
+.five .pl.sm{width:50px}
+.lu.opp .pl{width:74px}.lu.opp .plH{width:46px;height:46px}.lu.opp .plH .emo{font-size:28px}.lu.opp .plJ{width:56px;height:42px}.lu.opp .plJ b{font-size:17px}
+.lineup h3{margin:4px 0 0}
+.hlR.opp{border-color:rgba(255,90,90,.45);background:rgba(255,90,90,.12)}.hlR.opp i{color:#FF8A8A}
+.learnCard.phr .en.big{font-size:clamp(30px,5vw,46px)}.phrMsg{min-height:20px}
+@media (max-width:700px){.five .pl.sm{width:42px}.five .pl.sm small{display:none}}
+/* ---------- αληθινός αγώνας 5 με 5 ---------- */
+.mArea>.live,.mArea.free>.live{width:100%;align-items:stretch;display:flex;flex-direction:column;gap:8px}
+.lvTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
+.lvUs,.lvThem{padding:4px 14px;border-radius:999px;background:#0B0F2E;border:2px solid #FFD200;font-size:18px}.lvUs b,.lvThem b{font:800 26px Manrope,system-ui,sans-serif;color:#FFD200}
+.lvMsg{flex:1;text-align:center;font-size:17px}
+.lvCourt{position:relative;height:clamp(240px,calc(100dvh - 400px),460px);border-radius:22px;overflow:hidden;border:1.5px solid var(--line)}.lvCourt canvas{display:block;width:100%;height:100%}
+.lvBtns{display:flex;gap:10px;justify-content:center;min-height:74px;flex-wrap:wrap}
+.lvB{display:flex;align-items:center;gap:6px;font-size:18px;min-height:62px;padding:0 16px}.lvB .emo{font-size:28px}.lvB.big{font-size:22px;min-height:70px;padding:0 22px;animation:pulseB 1.2s infinite}
+.lvB.steal{background:linear-gradient(#FF8A8A,#E11D48);color:#fff;box-shadow:0 5px 0 #9F1239}
+@keyframes pulseB{50%{transform:scale(1.06)}}
+.match .lvCourt{height:clamp(200px,calc(100dvh - 540px),420px)}
+.lvBtns .lvB{width:auto!important;flex:0 1 auto}
+@media (orientation:portrait){.lvCourt{height:clamp(240px,calc(100dvh - 880px),440px)}.match .lvCourt{height:clamp(200px,calc(100dvh - 1000px),420px)}}
+/* σορτς στις κάρτες παικτών */
+.plS{width:58px;height:18px;margin-top:-3px;background:linear-gradient(90deg,#1D4E9E 0 9%,#FFD200 9% 91%,#1D4E9E 91%);border:2px solid #1D4E9E;border-top:0;border-radius:0 0 8px 8px;position:relative}
+.plS::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:9px;background:#1D4E9E}
+.pl.opp .plS{background:linear-gradient(90deg,#fff 0 9%,var(--jc) 9% 91%,#fff 91%);border-color:#fff}.pl.opp .plS::after{background:#fff}
+.pl.big .plS{width:80px;height:24px}.pl.sm .plS{width:34px;height:10px;border-width:1px}.pl.sm .plS::after{height:5px}
+.lu.opp .plS{width:46px;height:14px}
+.emo.tat{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#fff,#E6ECF7);border:3px dashed #B07CFF;font-size:36px}.tatN{font:800 30px Manrope,sans-serif;color:#1D4E9E}
