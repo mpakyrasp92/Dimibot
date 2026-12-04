@@ -35,6 +35,11 @@ window.DB = window.DB || {};
   /* ---------- αξεσουάρ ---------- */
   const HATS = {
     none: '',
+    santa: `<path d="M100 108 Q112 22 214 20 Q292 20 330 92 L306 100 Q276 60 236 58 Q296 76 300 108 Z" fill="#D62828"/>
+      <path d="M140 60 Q170 36 208 32" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".35"/>
+      <rect x="92" y="92" width="216" height="34" rx="17" fill="#fff"/><circle cx="326" cy="96" r="20" fill="#fff"/>`,
+    antlers: `<g stroke="#8B5A2B" stroke-width="11" stroke-linecap="round" fill="none"><path d="M150 72 Q130 30 104 12 M128 38 Q104 40 92 30 M138 52 Q150 28 160 16"/><path d="M250 72 Q270 30 296 12 M272 38 Q296 40 308 30 M262 52 Q250 28 240 16"/></g>
+      <circle cx="200" cy="182" r="13" fill="#E11D48"/><circle cx="196" cy="178" r="4" fill="#fff" opacity=".6"/>`,
     cap: `<path class="af" d="M112 122 Q110 40 200 38 Q290 40 288 122 Q200 98 112 122Z"/>
       <path class="af2" d="M196 108 Q268 96 322 120 Q306 138 252 128 Q222 120 196 120Z"/>
       <path d="M140 70 Q170 52 200 50" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".35"/>
@@ -58,7 +63,7 @@ window.DB = window.DB || {};
       <circle cx="200" cy="66" r="9" fill="#FF4D6D"/><circle cx="160" cy="74" r="7" fill="#4FA8FF"/><circle cx="240" cy="74" r="7" fill="#4ADE80"/>
       <circle cx="136" cy="30" r="6" fill="#FFE58A"/><circle cx="200" cy="18" r="6" fill="#FFE58A"/><circle cx="264" cy="30" r="6" fill="#FFE58A"/>`
   };
-  const HIDE_ANT = { pirate: 1, astro: 1, wizard: 1, crown: 1, cap: 0 };
+  const HIDE_ANT = { pirate: 1, astro: 1, wizard: 1, crown: 1, cap: 0, santa: 1, antlers: 1 };
   const BACKS = {
     none: '',
     cape: `<path d="M138 268 Q200 292 262 268 L312 452 Q200 480 88 452 Z" fill="url(#gCape)"/>`,
