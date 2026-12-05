@@ -615,3 +615,14 @@ html.xmas .stage::after{content:"🎄";position:absolute;left:14px;bottom:12px;f
 .advD.open{background:#fff;border-style:solid}.advD.open .emo{font-size:30px}.advD.lock{opacity:.45}.advD.today:not(.open){animation:pulseB 1s infinite;border-style:solid;box-shadow:0 0 16px #FFD200}
 .advD.pop{animation:hpop .5s}
 .advCard{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.12);text-align:left}.advCard .emo{font-size:46px}.advCard p{margin:0;font-weight:800;font-size:18px}
+.xcBtn{background:linear-gradient(#2D6A4F,#1B4332);box-shadow:0 5px 0 #0B2A1E;font-size:18px}
+.xTabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.xTabs button{padding:8px 12px;border-radius:999px;border:2px solid #FFD200;background:transparent;color:#fff;font-weight:800}.xTabs button.on{background:#FFD200;color:#3A2300}
+.xBody{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.xSongs{display:flex;flex-direction:column;gap:8px;width:100%}.xSong{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.1);text-align:left}.xSong .emo{font-size:30px}.xSong b{flex:1}.xSong.playing{background:rgba(255,210,0,.25);box-shadow:0 0 0 2px #FFD200}
+.xOrn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.xOrn button{width:48px;height:48px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.12);padding:0}.xOrn button.on{border-color:#FFD200;background:rgba(255,210,0,.25)}.xOrn .emo{font-size:26px}
+.xTree{position:relative;width:min(360px,80vw);aspect-ratio:1;user-select:none}.xTreeArt{font-size:min(330px,74vw);line-height:1;text-align:center;font-family:"Noto Color Emoji",sans-serif}
+.xStarSpot{position:absolute;left:50%;top:2%;transform:translateX(-50%);font-size:44px;color:#FFD200;cursor:pointer;animation:pulseB 1.2s infinite}.xStarSpot.lit{font-family:"Noto Color Emoji",sans-serif;animation:none;filter:drop-shadow(0 0 14px #FFD200)}
+.xO{position:absolute;transform:translate(-50%,-50%);font-size:28px;animation:hpop .3s}
+.xLetter{display:flex;flex-direction:column;align-items:center;gap:10px}.xLetter>.emo{font-size:70px}.xLetter p{font-weight:800;font-size:18px;margin:0}.xWish{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font-weight:800;background:#FFF8E7;color:#5A3A12;border-radius:14px;padding:10px 14px}.xWish:empty{display:none}
+.sleigh{position:absolute;top:28%;left:-30%;z-index:20;border:0;background:none;padding:0;animation:sleighFly 9s linear forwards}.sleigh .emo{font-size:46px;white-space:nowrap}
+@keyframes sleighFly{0%{left:-30%;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(8px)}75%{transform:translateY(-10px)}100%{left:110%;transform:translateY(0)}}

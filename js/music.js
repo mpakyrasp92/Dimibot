@@ -17,7 +17,7 @@ window.DB = window.DB || {};
   let cache = null;
   let all = null;
   async function loadAll() { if (all) return all; all = (await tx('readonly', st => st.getAll())) || []; return all; }
-  async function list() { if (cache) return cache; const a = await loadAll(); cache = a.filter(s => !s.cheer).map(s => ({ id: s.id, name: s.name, size: s.blob.size })); return cache; }
+  async function list() { if (cache) return cache; const a = await loadAll(); cache = a.filter(s => !s.cheer && !s.xmas).map(s => ({ id: s.id, name: s.name, size: s.blob.size })); return cache; }
   async function cheers() { const a = await loadAll(); return a.filter(s => s.cheer).map(s => ({ id: s.id, name: s.name })); }
   async function addCheer(blob, name) { const id = 'c' + Date.now(); await tx('readwrite', st => st.put({ id, name: name || 'Κερκίδα', blob, cheer: true })); all = null; return id; }
   let cheerA = null;
@@ -25,7 +25,8 @@ window.DB = window.DB || {};
     try { const c = await cheers(); if (!c.length) return false; const s = await get(c[Math.floor(Math.random() * c.length)].id); if (!s) return false;
       const u = URL.createObjectURL(s.blob); cheerA = new Audio(u); cheerA.volume = vol; cheerA.onended = () => URL.revokeObjectURL(u); await cheerA.play(); return true; } catch (e) { return false; }
   }
-  async function add(file) { const id = 's' + Date.now() + Math.floor(Math.random() * 1000); await tx('readwrite', st => st.put({ id, name: file.name.replace(/\.[^.]+$/, ''), blob: file })); cache = null; all = null; return id; }
+  async function xmasList() { const a = await loadAll(); return a.filter(s => s.xmas).map(s => ({ id: s.id, name: s.name, size: s.blob.size })); }
+  async function add(file, xmas) { const id = 's' + Date.now() + Math.floor(Math.random() * 1000); await tx('readwrite', st => st.put({ id, name: file.name.replace(/\.[^.]+$/, ''), blob: file, xmas: !!xmas })); cache = null; all = null; return id; }
   async function remove(id) { await tx('readwrite', st => st.delete(id)); cache = null; all = null; }
   async function get(id) { return tx('readonly', st => st.get(id)); }
 
@@ -47,6 +48,14 @@ window.DB = window.DB || {};
   function fadeOut() { const a = audio; if (!a) return; const iv = setInterval(() => { a.volume = Math.max(0, a.volume - .1); if (a.volume <= 0) { clearInterval(iv); if (a === audio) stop(); } }, 90); }
   function stop() { clearTimeout(stopT); if (audio) { try { audio.pause(); } catch (e) {} audio = null; } if (url) { URL.revokeObjectURL(url); url = null; } }
   const playing = () => !!(audio && !audio.paused);
+  /* ολόκληρο τραγούδι από την αρχή (χριστουγεννιάτικα) */
+  async function playFull(id, onEnd) {
+    stop(); const s = await get(id); if (!s) return null;
+    url = URL.createObjectURL(s.blob); audio = new Audio(url); const a = audio;
+    a.onended = () => { if (a === audio) stop(); onEnd && onEnd(); };
+    try { await a.play(); } catch (e) { stop(); return null; }
+    return a;
+  }
 
-  DB.music = { list, add, remove, play, stop, playing, cheers, addCheer, playCheer, has: async () => (await list().catch(() => [])).length > 0 };
+  DB.music = { list, add, remove, play, stop, playing, xmasList, playFull, cheers, addCheer, playCheer, has: async () => (await list().catch(() => [])).length > 0 };
 })();

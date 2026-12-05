@@ -292,12 +292,17 @@ window.DB = window.DB || {};
 
   /* τραγούδια */
   async function fillSongs() {
-    const l = await DB.music.list().catch(() => []);
+    const l = (await DB.music.list().catch(() => [])).concat((await DB.music.xmasList().catch(() => [])).map(s => Object.assign(s, { name: '🎄 ' + s.name })));
     $('#pSongList').innerHTML = l.length ? l.map(s => `<div class="mem"><span class="emo">🎵</span><b>${esc(s.name)}</b><span>${(s.size / 1048576).toFixed(1)} MB</span><button class="ghost sm" data-sdel="${s.id}">Διαγραφή</button></div>`).join('') : '<p class="note">Δεν έχεις προσθέσει τραγούδια ακόμα. Χωρίς τραγούδια, χορεύει με το δικό του μουσικό κομμάτι.</p>';
   }
   $('#pSongAdd').addEventListener('change', async e => {
     const files = [...e.target.files]; e.target.value = '';
     for (const f of files) { if (f.size > 25 * 1048576) { alert(f.name + ': πολύ μεγάλο αρχείο (πάνω από 25 MB).'); continue; } try { await DB.music.add(f); } catch (er) { alert('Δεν αποθηκεύτηκε: ' + f.name); } }
+    fillSongs();
+  });
+  $('#pXmasAdd').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) { if (f.size > 25 * 1048576) { alert(f.name + ': πολύ μεγάλο αρχείο (πάνω από 25 MB).'); continue; } try { await DB.music.add(f, true); } catch (er) { alert('Δεν αποθηκεύτηκε: ' + f.name); } }
     fillSongs();
   });
   $('#pSongList').addEventListener('click', async e => { const b = e.target.closest('[data-sdel]'); if (b) { await DB.music.remove(b.dataset.sdel); fillSongs(); } });
