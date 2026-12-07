@@ -128,7 +128,7 @@ window.DB = window.DB || {};
     R().eyes('focus'); R().setBubble('Για να δω…');
     const cols = colorsUsed(E);
     let text = '', action = 'HAPPY';
-    if (DB.ai.canSee && DB.ai.canSee()) {
+    if (false) { // η κάμερα/όραση AI αφαιρέθηκε
       try {
         const r = await DB.ai.see(E.image('image/jpeg', .7, .6).split(',')[1], `Αυτή είναι μια ζωγραφιά που μόλις έκανε ένα παιδί 5,5 ετών${what ? ` (θέμα: «${what}»)` : ''}. Πες με ενθουσιασμό τι βλέπεις (αν δεν είσαι σίγουρος, μάντεψε με χιούμορ ή ρώτα τι είναι), ένα συγκεκριμένο κομπλιμέντο για τα χρώματα ή τις λεπτομέρειες, και μία μικρή ιδέα για κάτι που θα μπορούσε να προσθέσει. Το πολύ 3 σύντομες προτάσεις.`);
         text = r.text; action = r.action || 'HAPPY';

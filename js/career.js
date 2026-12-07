@@ -95,7 +95,7 @@ window.DB = window.DB || {};
     }
   };
   const WARM = ['dribble', 'jumps', 'jacks', 'run', 'balance', 'shots'];
-  const HALF = ['freeze', 'simon', 'seek', 'slides', 'shots', 'dribble'];
+  const HALF = ['freeze', 'simon', 'slides', 'shots', 'dribble'];
 
   /* ---------- UI ---------- */
   let M = null, token = 0;
@@ -132,7 +132,7 @@ window.DB = window.DB || {};
     if (step === 'warm' || step === 'half') {
       if (step === 'warm' && M.si === 0) await intro(my);
       if (my !== token) return;
-      const id = M.drills[step === 'warm' ? 0 : 1];
+      let id = M.drills[step === 'warm' ? 0 : 1]; if (id === 'seek') id = M.drills[1] = 'freeze';
       const ok = await drill(DRILLS[id](), my, step === 'half');
       if (ok === null || my !== token) return;
       M.si++; save(); return next();

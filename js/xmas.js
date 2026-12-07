@@ -5,6 +5,8 @@ window.DB = window.DB || {};
   const now = new Date(), m = now.getMonth(), d = now.getDate();
   const season = m === 11 || (m === 0 && d <= 7);
   const PR = DB.progress, V = DB.voice, S = DB.settings;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffleA = a => DB.content.shuffle(a);
 
   /* δωρεάν εμφανίσεις (0 αστέρια, ανοιχτές όλο τον χρόνο αφού τις πάρει) */
   const ADD = {
@@ -49,7 +51,7 @@ window.DB = window.DB || {};
   const once = () => {
     document.removeEventListener('pointerdown', once, true);
     const t = jingle();
-    setTimeout(() => { if (!(DB.app && DB.app.busy)) { DB.robot.run && DB.robot.run('DANCE'); DB.robot.say(line); } }, t * 1000 + 300);
+    setTimeout(() => { if (!(DB.app && DB.app.busy)) { DB.robot.run('CHEER'); DB.robot.say(line); } }, t * 1000 + 300);
   };
   document.addEventListener('pointerdown', once, true);
   /* ---------- Ημερολόγιο Αντίστροφης Μέτρησης (Advent): 24 πορτούλες, μία κάθε μέρα ---------- */
@@ -108,8 +110,16 @@ window.DB = window.DB || {};
     { id: 'jw', name: 'Joy to the World', e: '✨', bpm: .3, notes: S2('C5:2 B4:1.5 A4:.5 G4:3 F4 E4:2 D4:2 C4:3 G4 A4:3 A4 B4:3 B4 C5:3 C5 C5 B4 A4 G4 G4:1.5 F4:.5 E4 C5 C5 B4 A4 G4 G4:1.5 F4:.5 E4:2') }
   ];
   let songTok = 0, songAudio = false, danceIv = null;
-  function stopSong() { songTok++; clearInterval(danceIv); danceIv = null; if (songAudio) { DB.music.stop(); songAudio = false; } }
-  function startDance() { clearInterval(danceIv); const M = ['HAPPY', 'SPIN', 'WAVE_R', 'JUMP', 'WAVE_L', 'HEAD', 'CHEER']; let i = 0; DB.robot.run(M[0]); danceIv = setInterval(() => DB.robot.run(M[++i % M.length]), 1500); }
+  function stopSong() { songTok++; clearInterval(danceIv); danceIv = null; hideBar(); if (cornerBox && cornerBox.hidden) cornerBox.hidden = false; if (songAudio) { DB.music.stop(); songAudio = false; } }
+  let bar = null, cornerBox = null;
+  function danceBar(name) {
+    if (cornerBox) cornerBox.hidden = true;
+    if (!bar) { bar = document.createElement('div'); bar.className = 'xBar'; document.body.appendChild(bar); }
+    bar.innerHTML = `<span class="emo">🕺</span><b>${name}</b><button class="go sm" data-x="stop">⏹ Σταμάτα</button><button class="ghost sm" data-x="list">🎵 Λίστα</button>`;
+    bar.onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; stopSong(); if (b.dataset.x === 'list' && cornerBox) cornerBox.hidden = false; };
+  }
+  function hideBar() { if (bar) { bar.remove(); bar = null; } }
+  function startDance() { clearInterval(danceIv); const M = ['SPIN', 'JUMP', 'WAVE_R', 'HAPPY', 'WAVE_L', 'CHEER', 'HEAD', 'DUNK']; let i = 0; DB.robot.run(M[0]); danceIv = setInterval(() => { DB.robot.run(M[++i % M.length]); if (i % 3 === 0) DB.robot.confetti(25); }, 1300); }
   async function playSynth(s, dance, onEnd) {
     stopSong(); const my = songTok; if (dance) startDance();
     for (let rep = 0; rep < 2 && my === songTok; rep++) {
@@ -131,16 +141,18 @@ window.DB = window.DB || {};
   async function corner(tab = 'songs') {
     const box = document.createElement('div'); box.className = 'modal advent';
     box.innerHTML = `<div class="advBox xc"><h2>🎄 Χριστουγεννιάτικη γωνιά</h2>
-      <div class="xTabs"><button data-t="songs">🎵 Τραγούδια</button><button data-t="tree">🎄 Στόλισε το δέντρο</button><button data-t="letter">✉️ Γράμμα στον Αϊ-Βασίλη</button><button data-t="cal">📅 Ημερολόγιο</button></div>
+      <div class="xTabs"><button data-t="songs">🎵 Τραγούδια</button><button data-t="tree">🎄 Στόλισε το δέντρο</button><button data-t="gifts">🎁 Πιάσε τα δώρα</button><button data-t="snow">⛄ Χιονάνθρωπος</button><button data-t="mem">🃏 Μνήμη</button><button data-t="hide">🦌 Βρες τον τάρανδο</button><button data-t="cookie">🍪 Μπισκότα</button><button data-t="letter">✉️ Γράμμα</button><button data-t="cal">📅 Ημερολόγιο</button></div>
       <div class="xBody"></div><button class="ghost" data-close>Κλείσε</button></div>`;
-    document.body.appendChild(box);
+    document.body.appendChild(box); cornerBox = box;
     const body = box.querySelector('.xBody');
-    const close = () => { stopSong(); box.remove(); };
+    const close = () => { stopSong(); box.remove(); cornerBox = null; };
     box.addEventListener('click', e => {
       if (e.target === box || e.target.closest('[data-close]')) return close();
       const t = e.target.closest('[data-t]'); if (t) { V.sfx.tap(); stopSong(); show(t.dataset.t); }
     });
+    let curTab = '';
     async function show(t) {
+      curTab = t;
       box.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
       if (t === 'cal') { close(); return cal(); }
       if (t === 'songs') {
@@ -156,8 +168,8 @@ window.DB = window.DB || {};
           if (b.dataset.stop != null) { stopSong(); DB.robot.rest && DB.robot.rest(); return; }
           b.closest('.xSong').classList.add('playing');
           const dance = !!b.dataset.d;
-          if (b.dataset.play) { const s = SONGS.find(x => x.id === b.dataset.play); if (dance) DB.robot.setBubble('🕺 Χορεύουμε: ' + s.name + '!'); playSynth(s, dance, () => body.querySelectorAll('.xSong').forEach(x => x.classList.remove('playing'))); }
-          else { stopSong(); const my = songTok; const au = await DB.music.playFull(b.dataset.fam, () => { if (my === songTok) stopSong(); }); if (au) { songAudio = true; if (dance) startDance(); } }
+          if (b.dataset.play) { const s = SONGS.find(x => x.id === b.dataset.play); playSynth(s, dance, () => body.querySelectorAll('.xSong').forEach(x => x.classList.remove('playing'))); if (dance) { DB.robot.setBubble('🕺 Χορεύουμε: ' + s.name + '!'); danceBar(s.name); } }
+          else { stopSong(); const my = songTok; const au = await DB.music.playFull(b.dataset.fam, () => { if (my === songTok) stopSong(); }); if (au) { songAudio = true; if (dance) { startDance(); danceBar(b.closest('.xSong').querySelector('b').textContent); } } }
           if (dance && Math.random() < .5) DB.robot.confetti(40);
         };
         return;
@@ -181,6 +193,84 @@ window.DB = window.DB || {};
         };
         DB.robot.say('Πάμε να στολίσουμε το δέντρο! Διάλεξε στολίδι και πάτα πάνω του!');
         return;
+      }
+      if (t === 'gifts') {
+        body.innerHTML = `<p class="note">Κούνα το έλκηθρο με το δάχτυλο και μάζεψε τα δώρα! <b class="gScore">🎁 0</b></p><div class="gField"><span class="emo gSled">🛷</span></div><button class="go" data-gs>▶ Ξεκίνα</button>`;
+        const f = body.querySelector('.gField'), sled = body.querySelector('.gSled'), sc = body.querySelector('.gScore');
+        let sx = 50, tok = 0;
+        f.onpointermove = e => { const r = f.getBoundingClientRect(); sx = Math.max(6, Math.min(94, (e.clientX - r.left) / r.width * 100)); sled.style.left = sx + '%'; };
+        f.onpointerdown = f.onpointermove;
+        body.querySelector('[data-gs]').onclick = e => {
+          e.target.hidden = true; const my = ++tok; let n = 0, items = [], t0 = performance.now(), last = t0, next = 0;
+          DB.robot.say('Πάμε! Μάζεψε όσα δώρα μπορείς!');
+          (function loop(now) {
+            if (my !== tok || !document.body.contains(f)) return;
+            const dt = (now - last) / 1000; last = now;
+            if (now > next) { next = now + 650; const el = document.createElement('span'); el.className = 'emo gItem'; el.textContent = pick(['🎁', '🎁', '🍬', '⭐', '🧸', '🍪', '🎁']); const it = { el, x: 6 + Math.random() * 88, y: -8, v: 22 + Math.random() * 16 }; el.style.left = it.x + '%'; f.appendChild(el); items.push(it); }
+            items = items.filter(it => { it.y += it.v * dt; it.el.style.top = it.y + '%';
+              if (it.y > 78 && it.y < 92 && Math.abs(it.x - sx) < 11) { it.el.remove(); n++; sc.textContent = '🎁 ' + n; V.tone(900 + n * 20, .1, 'sine', .12); return false; }
+              if (it.y > 100) { it.el.remove(); return false; } return true; });
+            if (now - t0 > 30000) { items.forEach(i => i.el.remove()); e.target.hidden = false; e.target.textContent = '🔁 Ξανά'; DB.robot.confetti(80); jingle(); DB.robot.say(`Χο χο χο! Μάζεψες ${n} δώρα! Ο Αϊ-Βασίλης σε προσλαμβάνει για ξωτικό!`); const k = 'xg_' + DB.store.today(); if (DB.store.read(k, 0) < 2) { DB.store.write(k, DB.store.read(k, 0) + 1); PR.addStars(1, 'xmasgame'); } return; }
+            requestAnimationFrame(loop);
+          })(performance.now());
+        };
+        return;
+      }
+      if (t === 'snow') {
+        const P2 = [['hat', '🎩', 'Καπέλο'], ['eyes', '👀', 'Μάτια'], ['nose', '🥕', 'Μύτη'], ['scarf', '🧣', 'Κασκόλ'], ['btn', '⚫', 'Κουμπιά'], ['arms', '🌿', 'Χέρια'], ['broom', '🧹', 'Σκούπα']];
+        body.innerHTML = `<p class="note">Φτιάξε τον δικό σου χιονάνθρωπο! Πάτα τα κομμάτια.</p><div class="xOrn">${P2.map(p => `<button data-sp="${p[0]}" title="${p[2]}"><span class="emo">${p[1]}</span></button>`).join('')}</div>
+          <div class="snowman"><i class="b3"></i><i class="b2"></i><i class="b1"></i>${P2.map(p => `<span class="emo sp sp-${p[0]}" hidden>${p[0] === 'btn' ? '⚫<br>⚫<br>⚫' : p[0] === 'arms' ? '<b>🌿</b><b>🌿</b>' : p[1]}</span>`).join('')}</div>`;
+        let done = 0;
+        body.onclick = e => { const b = e.target.closest('[data-sp]'); if (!b) return; const s = body.querySelector('.sp-' + b.dataset.sp); s.hidden = !s.hidden; b.classList.toggle('on', !s.hidden); V.tone(700 + Math.random() * 500, .12, 'sine', .1);
+          const all = body.querySelectorAll('.sp:not([hidden])').length; if (all === P2.length && !done) { done = 1; jingle(); DB.robot.confetti(90); DB.robot.say('Τι υπέροχος χιονάνθρωπος! Πώς θα τον ονομάσουμε;'); } };
+        DB.robot.say('Πάμε να φτιάξουμε χιονάνθρωπο!');
+        return;
+      }
+      const win = (txt) => { jingle(); DB.robot.confetti(90); DB.robot.say(txt); DB.robot.run('CHEER'); const k = 'xg_' + DB.store.today(); if (DB.store.read(k, 0) < 4) { DB.store.write(k, DB.store.read(k, 0) + 1); PR.addStars(1, 'xmasgame'); } };
+      if (t === 'mem') {
+        const E = shuffleA(['🎅', '🦌', '⛄', '🎄', '🎁', '🔔', '🍪', '⭐']).slice(0, 6), cards = shuffleA(E.concat(E));
+        body.innerHTML = `<p class="note">Βρες τα ζευγάρια!</p><div class="xMem">${cards.map((e, i) => `<button data-c="${i}"><span class="emo">${e}</span></button>`).join('')}</div>`;
+        let open = [], found = 0, lock = false;
+        body.onclick = e => { const b = e.target.closest('[data-c]'); if (!b || lock || b.classList.contains('up')) return;
+          b.classList.add('up'); V.tone(800, .08, 'sine', .1); open.push(b);
+          if (open.length === 2) { lock = true; const [a, c] = open; open = [];
+            if (cards[a.dataset.c] === cards[c.dataset.c]) { found++; V.sfx.right(); lock = false; if (found === E.length) win('Τα βρήκες όλα! Τι μνήμη, σαν του Αϊ-Βασίλη!'); }
+            else setTimeout(() => { a.classList.remove('up'); c.classList.remove('up'); lock = false; }, 800); } };
+        DB.robot.say('Παιχνίδι μνήμης! Βρες τα ίδια ζευγάρια!');
+        return;
+      }
+      if (t === 'hide') {
+        let round = 0, score = 0;
+        const play = () => {
+          const n = Math.min(5, 3 + Math.floor(round / 2)), at = Math.floor(Math.random() * n);
+          body.innerHTML = `<p class="note">Ο τάρανδος κρύφτηκε σε ένα δώρο! Ποιο; <b class="gScore">🦌 ${score}</b></p><div class="xHide">${Array.from({ length: n }, (_, i) => `<button data-h="${i}"><span class="emo">🎁</span></button>`).join('')}</div>`;
+          let tries = 0;
+          body.onclick = e => { const b = e.target.closest('[data-h]'); if (!b || b.disabled) return; tries++;
+            if (+b.dataset.h === at) { b.innerHTML = '<span class="emo">🦌</span>'; b.classList.add('ok'); V.sfx.right(); if (tries === 1) score++; round++;
+              DB.robot.say(tries === 1 ? 'Τον βρήκες με τη μία!' : 'Να τος!'); setTimeout(() => { if (curTab !== 'hide') return; if (round >= 6) { body.innerHTML = `<p class="xBig">🦌 ${score} / 6</p><button class="go" data-again>🔁 Ξανά</button>`; win(`Βρήκες τον τάρανδο ${score} φορές με τη μία! Μπράβο!`); body.onclick = ev => { if (ev.target.closest('[data-again]')) { round = 0; score = 0; play(); } }; } else play(); }, 1300); }
+            else { b.innerHTML = '<span class="emo">' + pick(['🧦', '🍬', '🧸', '❄️']) + '</span>'; b.disabled = true; V.tone(300, .15, 'triangle', .1); } };
+        };
+        play(); DB.robot.say('Ο τάρανδος κρύφτηκε! Βρες σε ποιο δώρο είναι!');
+        return;
+      }
+      if (t === 'cookie') {
+        const NUMs = DB.content.NUM;
+        const play = () => {
+          const want = 2 + Math.floor(Math.random() * 7); let n = 0;
+          body.innerHTML = `<p class="note">Ο Αϊ-Βασίλης θέλει <b>${want}</b> μπισκότα! Πάτα το βάζο για να βάλεις στο πιάτο.</p>
+            <div class="xCookie"><button data-jar><span class="emo">🫙</span><small>Βάζο</small></button><div class="xPlate"></div><button class="ghost" data-undo>↩️</button></div><button class="go" data-ok>🎅 Έτοιμο!</button>`;
+          const plate = body.querySelector('.xPlate');
+          body.onclick = e => {
+            if (e.target.closest('[data-jar]') && n < 12) { n++; plate.innerHTML += '<span class="emo">🍪</span>'; V.speak(NUMs[n] || String(n)); }
+            if (e.target.closest('[data-undo]') && n > 0) { n--; plate.lastElementChild && plate.lastElementChild.remove(); }
+            if (e.target.closest('[data-ok]')) {
+              if (n === want) win(`Ακριβώς ${NUMs[want]} μπισκότα! Ο Αϊ-Βασίλης θα χορτάσει! Χο χο χο!`), setTimeout(() => { if (curTab === 'cookie') play(); }, 3500);
+              else { V.sfx.wrong(); DB.robot.say(n < want ? `Έβαλες ${NUMs[n] || n}. Θέλει περισσότερα! Θέλει ${NUMs[want]}.` : `Έβαλες ${NUMs[n] || n}. Πολλά! Θέλει ${NUMs[want]}.`); }
+            }
+          };
+          DB.robot.say(`Ο Αϊ-Βασίλης θέλει ${NUMs[want]} μπισκότα! Βάλε τα στο πιάτο!`);
+        };
+        play(); return;
       }
       if (t === 'letter') {
         const L = DB.store.read('santa_' + yr, []);
