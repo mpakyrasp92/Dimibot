@@ -183,9 +183,10 @@ window.DB = window.DB || {};
     let curTab = '';
     async function show(t) {
       curTab = t;
+      const win = (txt, g = 5) => { addGifts(g); jingle(); DB.robot.confetti(90); DB.robot.say(txt); DB.robot.run('CHEER'); const k = 'xg_' + DB.store.today(); if (DB.store.read(k, 0) < 4) { DB.store.write(k, DB.store.read(k, 0) + 1); PR.addStars(1, 'xmasgame'); } };
       box.querySelector('.xTabs').hidden = t === 'menu';
       if (t === 'menu') {
-        const T = [['penguin', '🐧', 'Ο πιγκουίνος τρέχει', 'ΝΕΟ'], ['socks', '🧦', 'Ζευγάρια κάλτσες', 'ΝΕΟ'], ['color', '🖍️', 'Χρωμάτισε', 'ΝΕΟ'], ['bells', '🔔', 'Μαγικά καμπανάκια'], ['feed', '🥕', 'Τάισε τον τάρανδο'], ['count', '🔢', 'Μέτρα τα στολίδια'], ['fly', '🛷', 'Πέτα με το έλκηθρο'], ['snowball', '☃️', 'Χιονοπόλεμος'], ['gifts', '🎁', 'Πιάσε τα δώρα'], ['songs', '🎵', 'Τραγούδια & χορός'], ['tree', '🎄', 'Στόλισε το δέντρο'], ['snow', '⛄', 'Χιονάνθρωπος'], ['mem', '🃏', 'Μνήμη'], ['hide', '🦌', 'Βρες τον τάρανδο'], ['cookie', '🍪', 'Μπισκότα'], ['letter', '✉️', 'Γράμμα στον Αϊ-Βασίλη'], ['cal', '📅', 'Ημερολόγιο']];
+        const T = [['rudolph', '🦌', 'Ο κόσμος του Ρούντολφ', '4 ΠΑΙΧΝΙΔΙΑ'], ['penguin', '🐧', 'Ο πιγκουίνος τρέχει'], ['socks', '🧦', 'Ζευγάρια κάλτσες', 'ΝΕΟ'], ['color', '🖍️', 'Χρωμάτισε', 'ΝΕΟ'], ['bells', '🔔', 'Μαγικά καμπανάκια'], ['feed', '🥕', 'Τάισε τον τάρανδο'], ['count', '🔢', 'Μέτρα τα στολίδια'], ['fly', '🛷', 'Πέτα με το έλκηθρο'], ['snowball', '☃️', 'Χιονοπόλεμος'], ['gifts', '🎁', 'Πιάσε τα δώρα'], ['songs', '🎵', 'Τραγούδια & χορός'], ['tree', '🎄', 'Στόλισε το δέντρο'], ['snow', '⛄', 'Χιονάνθρωπος'], ['mem', '🃏', 'Μνήμη'], ['hide', '🦌', 'Βρες τον τάρανδο'], ['cookie', '🍪', 'Μπισκότα'], ['letter', '✉️', 'Γράμμα στον Αϊ-Βασίλη'], ['cal', '📅', 'Ημερολόγιο']];
         body.innerHTML = `<div class="xTiles">${T.map(t => `<button class="xTile" data-t="${t[0]}"><span class="emo">${t[1]}</span><b>${t[2]}</b>${t[3] ? `<i>${t[3]}</i>` : ''}</button>`).join('')}</div>`;
         body.onclick = null; return;
       }
@@ -229,6 +230,7 @@ window.DB = window.DB || {};
         DB.robot.say('Πάμε να στολίσουμε το δέντρο! Διάλεξε στολίδι και πάτα πάνω του!');
         return;
       }
+      if (t === 'rudolph') { DB.rudolph.menu(body, () => curTab === 'rudolph' && document.body.contains(body), win); return; }
       if (t === 'color') {
         body.innerHTML = '<div class="xColor"></div>'; const el = body.firstChild;
         DB.draw.open(el);
@@ -411,7 +413,6 @@ window.DB = window.DB || {};
         DB.robot.say('Πάμε να φτιάξουμε χιονάνθρωπο!');
         return;
       }
-      const win = (txt, g = 5) => { addGifts(g); jingle(); DB.robot.confetti(90); DB.robot.say(txt); DB.robot.run('CHEER'); const k = 'xg_' + DB.store.today(); if (DB.store.read(k, 0) < 4) { DB.store.write(k, DB.store.read(k, 0) + 1); PR.addStars(1, 'xmasgame'); } };
       if (t === 'mem') {
         const E = shuffleA(['🎅', '🦌', '⛄', '🎄', '🎁', '🔔', '🍪', '⭐']).slice(0, 6), cards = shuffleA(E.concat(E));
         body.innerHTML = `<p class="note">Βρες τα ζευγάρια!</p><div class="xMem">${cards.map((e, i) => `<button data-c="${i}"><span class="emo">${e}</span></button>`).join('')}</div>`;
@@ -498,5 +499,5 @@ window.DB = window.DB || {};
     b2.onclick = () => { V.sfx.tap(); corner('menu'); };
     const ref = document.querySelector('.advBtn') || document.getElementById('hello'); if (ref) ref.after(b2);
   }
-  DB.xmas = { days, jingle, cal, corner, sleigh };
+  DB.xmas = { days, jingle, cal, corner, sleigh, addGifts };
 })();
