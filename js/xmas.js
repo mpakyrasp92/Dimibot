@@ -186,7 +186,7 @@ window.DB = window.DB || {};
       const win = (txt, g = 5) => { addGifts(g); jingle(); DB.robot.confetti(90); DB.robot.say(txt); DB.robot.run('CHEER'); const k = 'xg_' + DB.store.today(); if (DB.store.read(k, 0) < 4) { DB.store.write(k, DB.store.read(k, 0) + 1); PR.addStars(1, 'xmasgame'); } };
       box.querySelector('.xTabs').hidden = t === 'menu';
       if (t === 'menu') {
-        const T = [['rudolph', '🦌', 'Ο κόσμος του Ρούντολφ', '4 ΠΑΙΧΝΙΔΙΑ'], ['penguin', '🐧', 'Ο πιγκουίνος τρέχει'], ['socks', '🧦', 'Ζευγάρια κάλτσες', 'ΝΕΟ'], ['color', '🖍️', 'Χρωμάτισε', 'ΝΕΟ'], ['bells', '🔔', 'Μαγικά καμπανάκια'], ['feed', '🥕', 'Τάισε τον τάρανδο'], ['count', '🔢', 'Μέτρα τα στολίδια'], ['fly', '🛷', 'Πέτα με το έλκηθρο'], ['snowball', '☃️', 'Χιονοπόλεμος'], ['gifts', '🎁', 'Πιάσε τα δώρα'], ['songs', '🎵', 'Τραγούδια & χορός'], ['tree', '🎄', 'Στόλισε το δέντρο'], ['snow', '⛄', 'Χιονάνθρωπος'], ['mem', '🃏', 'Μνήμη'], ['hide', '🦌', 'Βρες τον τάρανδο'], ['cookie', '🍪', 'Μπισκότα'], ['letter', '✉️', 'Γράμμα στον Αϊ-Βασίλη'], ['cal', '📅', 'Ημερολόγιο']];
+        const T = [['rudolph', '🦌', 'Ο κόσμος του Ρούντολφ', '4 ΠΑΙΧΝΙΔΙΑ'], ['wish', '🧒', 'Τι θέλει κάθε παιδί;', 'ΝΕΟ'], ['puzzle', '🧩', 'Παζλ', 'ΝΕΟ'], ['dots', '✏️', 'Ένωσε τις τελείες', 'ΝΕΟ'], ['freeze', '🕺', 'Χορός και πάγωμα', 'ΝΕΟ'], ['pop', '🎈', 'Σκάσε τα στολίδια', 'ΝΕΟ'], ['bake', '👩‍🍳', 'Ψήσε μπισκότα'], ['penguin', '🐧', 'Ο πιγκουίνος τρέχει'], ['socks', '🧦', 'Ζευγάρια κάλτσες', 'ΝΕΟ'], ['color', '🖍️', 'Χρωμάτισε', 'ΝΕΟ'], ['bells', '🔔', 'Μαγικά καμπανάκια'], ['feed', '🥕', 'Τάισε τον τάρανδο'], ['count', '🔢', 'Μέτρα τα στολίδια'], ['fly', '🛷', 'Πέτα με το έλκηθρο'], ['snowball', '☃️', 'Χιονοπόλεμος'], ['gifts', '🎁', 'Πιάσε τα δώρα'], ['songs', '🎵', 'Τραγούδια & χορός'], ['tree', '🎄', 'Στόλισε το δέντρο'], ['snow', '⛄', 'Χιονάνθρωπος'], ['mem', '🃏', 'Μνήμη'], ['hide', '🦌', 'Βρες τον τάρανδο'], ['cookie', '🍪', 'Μπισκότα'], ['letter', '✉️', 'Γράμμα στον Αϊ-Βασίλη'], ['cal', '📅', 'Ημερολόγιο']];
         body.innerHTML = `<div class="xTiles">${T.map(t => `<button class="xTile" data-t="${t[0]}"><span class="emo">${t[1]}</span><b>${t[2]}</b>${t[3] ? `<i>${t[3]}</i>` : ''}</button>`).join('')}</div>`;
         body.onclick = null; return;
       }
@@ -231,6 +231,124 @@ window.DB = window.DB || {};
         return;
       }
       if (t === 'rudolph') { DB.rudolph.menu(body, () => curTab === 'rudolph' && document.body.contains(body), win); return; }
+      if (t === 'wish') {
+        const K = ['👦', '👧', '🧒', '👶', '🐱', '🐶', '🤖', '🐻'], G = [['⚽', 'μπάλα'], ['🧸', 'αρκουδάκι'], ['🚗', 'αυτοκινητάκι'], ['🎨', 'μπογιές'], ['🚂', 'τρενάκι'], ['🪁', 'χαρταετό'], ['🎸', 'κιθάρα'], ['🏀', 'μπάλα μπάσκετ'], ['🦖', 'δεινόσαυρο'], ['🚀', 'πύραυλο'], ['🐟', 'ψαράκι'], ['🦴', 'κοκαλάκι']];
+        let round = 0, good = 0;
+        const play = () => {
+          const kid = pick(K), want = kid === '🐱' ? G[10] : kid === '🐶' ? G[11] : pick(G.slice(0, 10)), opts = shuffleA([want, ...shuffleA(G.filter(g => g !== want)).slice(0, 3)]);
+          body.innerHTML = `<p class="note">Βοήθησε τον Αϊ-Βασίλη! Τι ζήτησε στο γράμμα του; (${round + 1}/6)</p><div class="wishKid"><span class="emo">${kid}</span><div class="wishBub"><span class="emo">${want[0]}</span></div></div><div class="xHide">${opts.map((o, i) => `<button data-w2="${i}"><span class="emo">${o[0]}</span></button>`).join('')}</div>`;
+          let first = true;
+          body.onclick = e => { const b = e.target.closest('[data-w2]'); if (!b) return; const o = opts[+b.dataset.w2];
+            if (o === want) { b.classList.add('ok'); V.sfx.right(); if (first) good++; round++; DB.robot.say(`Ναι! Ήθελε ${want[1]}!`); setTimeout(() => { if (curTab !== 'wish') return; if (round >= 6) { body.innerHTML = `<p class="xBig">🎁 ${good} / 6</p><button class="go" data-again>🔁 Ξανά</button>`; win('Όλα τα δώρα έφτασαν στα σωστά παιδιά! Είσαι το καλύτερο ξωτικό!', good + 2); body.onclick = e2 => { if (e2.target.closest('[data-again]')) { round = 0; good = 0; play(); } }; } else play(); }, 1100); }
+            else { first = false; b.disabled = true; V.sfx.wrong(); DB.robot.say('Όχι αυτό! Κοίτα το συννεφάκι!'); } };
+        };
+        play(); DB.robot.say('Ο Αϊ-Βασίλης μπερδεύτηκε! Δώσε σε κάθε παιδί αυτό που ζήτησε!');
+        return;
+      }
+      if (t === 'puzzle') {
+        const SC = ['🎄', '⛄', '🎅', '🦌', '🎁'];
+        let lv = 0;
+        const play = () => {
+          const N = lv < 2 ? 2 : 3, e = SC[lv % SC.length], cv2 = document.createElement('canvas'); cv2.width = cv2.height = 300; const g = cv2.getContext('2d');
+          const gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, '#1D4E9E'); gr.addColorStop(1, '#7EC8F2'); g.fillStyle = gr; g.fillRect(0, 0, 300, 300); g.fillStyle = '#fff'; g.fillRect(0, 240, 300, 60);
+          g.font = '230px "Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 150, 160); const url = cv2.toDataURL();
+          let order = [...Array(N * N).keys()]; do { order = shuffleA(order); } while (order.every((v, i) => v === i));
+          const draw = () => { body.querySelector('.pz').innerHTML = order.map((v, i) => `<button data-pz="${i}" style="background-image:url(${url});background-size:${N * 100}% ${N * 100}%;background-position:${(v % N) / (N - 1) * 100}% ${Math.floor(v / N) / (N - 1) * 100}%"></button>`).join(''); };
+          body.innerHTML = `<p class="note">Πάτα δύο κομμάτια για να αλλάξουν θέση και φτιάξε την εικόνα!</p><div class="pz" style="grid-template-columns:repeat(${N},1fr)"></div><div class="pzHint"><img src="${url}" alt=""><small>Έτσι πρέπει να γίνει</small></div>`;
+          draw(); let sel = null;
+          body.onclick = ev => { const b = ev.target.closest('[data-pz]'); if (!b) return; const i = +b.dataset.pz; V.tone(700, .06, 'sine', .08);
+            if (sel === null) { sel = i; b.classList.add('sel'); return; }
+            [order[sel], order[i]] = [order[i], order[sel]]; sel = null; draw();
+            if (order.every((v, k) => v === k)) { lv++; win(lv < 3 ? 'Το παζλ έγινε! Τέλεια!' : 'Τι μάστορας στα παζλ!', 3 + N); setTimeout(() => { if (curTab === 'puzzle') play(); }, 2500); } };
+        };
+        play(); DB.robot.say('Χριστουγεννιάτικο παζλ! Άλλαξε τα κομμάτια για να φτιάξεις την εικόνα!');
+        return;
+      }
+      if (t === 'dots') {
+        const SHAPES = [['🎄', [[50, 8], [72, 40], [62, 40], [82, 70], [18, 70], [38, 40], [28, 40], [50, 8]]], ['⭐', [[50, 6], [61, 38], [94, 38], [67, 58], [78, 92], [50, 72], [22, 92], [33, 58], [6, 38], [39, 38], [50, 6]]], ['🔔', [[50, 8], [66, 22], [70, 60], [84, 78], [16, 78], [30, 60], [34, 22], [50, 8]]], ['🏠', [[20, 90], [20, 45], [50, 12], [80, 45], [80, 90], [20, 90]]]];
+        let si = 0;
+        const play = () => {
+          const [e, pts] = SHAPES[si % SHAPES.length], P2 = pts.slice(0, -1);
+          body.innerHTML = `<p class="note">Πάτα τις τελείες με τη σειρά: 1, 2, 3…</p><div class="dotBox"><svg viewBox="0 0 100 100" class="dotSvg"></svg>${P2.map((p, i) => `<button class="dot" data-d="${i}" style="left:${p[0]}%;top:${p[1]}%">${i + 1}</button>`).join('')}<span class="emo dotReveal">${e}</span></div>`;
+          const svg = body.querySelector('svg'); let k = 0;
+          body.onclick = ev => { const b = ev.target.closest('[data-d]'); if (!b) return; const i = +b.dataset.d;
+            if (i !== k) { V.sfx.wrong(); DB.robot.say(`Ψάξε τον αριθμό ${DB.content.NUM[k + 1] || k + 1}!`); return; }
+            b.classList.add('on'); V.speak(DB.content.NUM[i + 1] || String(i + 1)); if (k > 0) { const a = P2[k - 1], c2 = P2[k]; svg.insertAdjacentHTML('beforeend', `<line x1="${a[0]}" y1="${a[1]}" x2="${c2[0]}" y2="${c2[1]}"/>`); } k++;
+            if (k === P2.length) { const a = P2[k - 1], c2 = P2[0]; svg.insertAdjacentHTML('beforeend', `<line x1="${a[0]}" y1="${a[1]}" x2="${c2[0]}" y2="${c2[1]}"/>`); body.querySelector('.dotBox').classList.add('done'); si++; win('Τι φτιάξαμε; Κοίτα! Μπράβο!', 4); setTimeout(() => { if (curTab === 'dots') play(); }, 3000); } };
+        };
+        play(); DB.robot.say('Ένωσε τις τελείες με τη σειρά και δες τι κρύβεται!');
+        return;
+      }
+      if (t === 'freeze') {
+        body.innerHTML = `<div class="frz"><span class="emo frzE">🕺</span><h2 class="frzT">Χόρεψε!</h2></div><button class="go big" data-go>▶ Πάμε!</button><p class="note">Χόρεψε όσο παίζει η μουσική και πάγωσε σαν άγαλμα όταν σταματήσει!</p>`;
+        let tok = 0;
+        body.querySelector('[data-go]').onclick = async e => {
+          e.target.hidden = true; const my = ++tok, E = body.querySelector('.frzE'), T2 = body.querySelector('.frzT'), FZ = body.querySelector('.frz'), song = SONGS[Math.floor(Math.random() * SONGS.length)];
+          for (let r = 0; r < 6 && my === tok && curTab === 'freeze'; r++) {
+            E.textContent = pick(['🕺', '💃', '🤸', '🦌']); T2.textContent = 'Χόρεψε!'; FZ.className = 'frz go2'; startDance();
+            const stopAt = performance.now() + 3000 + Math.random() * 4000; let ni = 0;
+            while (performance.now() < stopAt && my === tok && curTab === 'freeze') { const [f, bt] = song.notes[ni++ % song.notes.length]; const d = bt * song.bpm; if (f) { V.tone(f, d * 1.4, 'sine', .14); V.tone(f / 4, .1, 'triangle', .06); } await sleep(d * 1000); }
+            clearInterval(danceIv); danceIv = null; E.textContent = '🧊'; T2.textContent = 'ΠΑΓΩΣΕ!'; FZ.className = 'frz stop'; V.tone(1200, .3, 'square', .06); DB.robot.say(pick(['Πάγωσε!', 'Άγαλμα!', 'Στοπ!'])); await sleep(2500);
+          }
+          if (my === tok && curTab === 'freeze') { e.target.hidden = false; e.target.textContent = '🔁 Ξανά'; win('Τι χορευτής! Και τι άγαλμα! Μπράβο!', 5); }
+        };
+        DB.robot.say('Χορός και πάγωμα! Σήκω όρθιος! Όταν σταματάει η μουσική, πάγωσε!');
+        return;
+      }
+      if (t === 'pop') {
+        const COL = [['🔴', 'κόκκινα'], ['🔵', 'μπλε'], ['🟢', 'πράσινα'], ['🟡', 'κίτρινα'], ['🟣', 'μωβ']];
+        body.innerHTML = `<p class="note gPopT"></p><div class="gField popF"></div><button class="go" data-go>▶ Πάμε!</button>`;
+        const f = body.querySelector('.popF'), tt = body.querySelector('.gPopT'); let tok = 0;
+        body.querySelector('[data-go]').onclick = e => {
+          e.target.hidden = true; const my = ++tok; let n = 0, items = [], t0 = performance.now(), last = t0, nx = 0, target = pick(COL), nextSwitch = t0 + 10000;
+          const setT = () => { tt.innerHTML = `Σκάσε μόνο τα <b>${target[1]}</b> στολίδια ${target[0]}! <b class="gScore">💥 ${n}</b>`; DB.robot.say(`Τώρα μόνο τα ${target[1]}!`); }; setT();
+          f.onclick = ev => { const b = ev.target.closest('.popI'); if (!b) return; const it = items.find(x2 => x2.el === b); if (!it) return;
+            if (it.c === target) { n++; V.tone(900 + n * 15, .08, 'sine', .12); b.textContent = '💥'; it.dead = 1; setTimeout(() => b.remove(), 200); tt.querySelector('.gScore').textContent = '💥 ' + n; }
+            else { V.tone(220, .12, 'triangle', .1); b.classList.add('no'); } };
+          (function loop(now) {
+            if (my !== tok || curTab !== 'pop') return; const dt = (now - last) / 1000; last = now;
+            if (now > nextSwitch) { nextSwitch = now + 10000; target = pick(COL.filter(c => c !== target)); setT(); }
+            if (now > nx) { nx = now + 520; const c = Math.random() < .45 ? target : pick(COL), el = document.createElement('button'); el.className = 'popI'; el.innerHTML = `<span class="emo">${c[0]}</span>`; const it = { el, c, x: 6 + Math.random() * 88, y: 105, v: 16 + Math.random() * 12 }; el.style.left = it.x + '%'; f.appendChild(el); items.push(it); }
+            items = items.filter(it => { if (it.dead) return false; it.y -= it.v * dt; it.el.style.top = it.y + '%'; if (it.y < -10) { it.el.remove(); return false; } return true; });
+            if (now - t0 > 30000) { items.forEach(i => i.el.remove()); e.target.hidden = false; e.target.textContent = '🔁 Ξανά'; win(`Έσκασες ${n} στολίδια με το σωστό χρώμα! Ξέρεις τα χρώματα σαν ζωγράφος!`, Math.ceil(n / 2)); return; }
+            requestAnimationFrame(loop);
+          })(performance.now());
+        };
+        DB.robot.say('Τα στολίδια πετάνε σαν μπαλόνια! Σκάσε μόνο αυτά με το χρώμα που λέω!');
+        return;
+      }
+      if (t === 'bake') {
+        const SH = [['⭐', 'Αστέρι'], ['🎄', 'Δεντράκι'], ['⛄', 'Χιονάνθρωπος'], ['🔔', 'Καμπανάκι'], ['❤️', 'Καρδιά'], ['🧑‍🎄', 'Αϊ-Βασίλης']];
+        let shape = null, baked = 0;
+        const step1 = () => {
+          body.innerHTML = `<p class="note">Βήμα 1: Διάλεξε κουπάτ για το μπισκότο!</p><div class="xOrn big">${SH.map(s => `<button data-sh="${s[0]}"><span class="emo">${s[0]}</span><small>${s[1]}</small></button>`).join('')}</div>`;
+          body.onclick = e => { const b = e.target.closest('[data-sh]'); if (!b) return; shape = b.dataset.sh; V.tone(700, .1, 'sine', .1); step2(); };
+          DB.robot.say('Πάμε να ψήσουμε μπισκότα για τον Αϊ-Βασίλη! Διάλεξε σχήμα!');
+        };
+        const step2 = () => {
+          body.innerHTML = `<p class="note">Βήμα 2: Βγάλε το μπισκότο από τον φούρνο όταν ο δείκτης είναι στο <b>πράσινο</b>!</p><div class="oven"><span class="emo ovC">${shape}</span><div class="ovWin"></div></div><div class="ovBar"><i class="ovZone"></i><b class="ovNeedle"></b></div><button class="go big" data-out>🧤 Βγάλ' το!</button>`;
+          const nd = body.querySelector('.ovNeedle'), ck = body.querySelector('.ovC'); let pos = 0, dir = 1, my = Math.random(), stop = false;
+          (function mv() { if (stop || curTab !== 'bake') return; pos += dir * 1.1; if (pos > 100 || pos < 0) dir *= -1; nd.style.left = pos + '%'; ck.style.filter = `sepia(${pos / 100}) brightness(${1.15 - pos / 220})`; requestAnimationFrame(mv); })();
+          body.onclick = e => { if (!e.target.closest('[data-out]')) return; stop = true; const ok = pos > 32 && pos < 72;
+            V.tone(ok ? 900 : 300, .2, ok ? 'sine' : 'triangle', .12);
+            DB.robot.say(ok ? 'Τέλειο! Χρυσαφένιο και μοσχομυρίζει!' : pos <= 32 ? 'Λίγο άψητο, αλλά νόστιμο!' : 'Ουπς, λίγο καψαλισμένο! Χαχα, ο Αϊ-Βασίλης τα τρώει κι έτσι!');
+            setTimeout(() => step3(ok), 1200); };
+        };
+        const step3 = (ok) => {
+          const DEC = ['🍬', '🔴', '🟢', '⚪', '✨', '🍒', '🍫'];
+          let pick0 = DEC[0], n = 0;
+          body.innerHTML = `<p class="note">Βήμα 3: Στόλισε το μπισκότο σου! Διάλεξε στολίδι και πάτα πάνω του.</p><div class="xOrn">${DEC.map(d => `<button data-dc="${d}" class="${d === pick0 ? 'on' : ''}"><span class="emo">${d}</span></button>`).join('')}</div>
+            <div class="cookieBig"><span class="emo cb">${shape}</span></div><button class="go big" data-give>🎅 Δώσ' το στον Αϊ-Βασίλη!</button>`;
+          const cb = body.querySelector('.cookieBig');
+          body.onclick = e => {
+            const d = e.target.closest('[data-dc]'); if (d) { pick0 = d.dataset.dc; body.querySelectorAll('[data-dc]').forEach(x2 => x2.classList.toggle('on', x2 === d)); return; }
+            if (e.target.closest('[data-give]')) { baked++; win(n >= 4 ? `Ο Αϊ-Βασίλης έφαγε το μπισκότο και είπε: Χο χο χο! Το πιο νόστιμο μπισκότο του κόσμου! Θες να ψήσεις κι άλλο;` : 'Ο Αϊ-Βασίλης το λάτρεψε! Χο χο χο!', 3 + Math.min(4, n)); body.innerHTML = `<div class="again"><span class="emo">🎅</span><p class="xBig">😋</p><button class="go big" data-more>👩‍🍳 Ψήσε κι άλλο!</button></div>`; body.onclick = e2 => { if (e2.target.closest('[data-more]')) step1(); }; return; }
+            if (!e.target.closest('.cookieBig')) return;
+            const r = cb.getBoundingClientRect(), s = document.createElement('span'); s.className = 'emo xO'; s.textContent = pick0; s.style.left = ((e.clientX - r.left) / r.width * 100) + '%'; s.style.top = ((e.clientY - r.top) / r.height * 100) + '%'; s.style.fontSize = '22px'; cb.appendChild(s); n++; V.tone(1000 + Math.random() * 500, .06, 'sine', .08);
+          };
+        };
+        step1(); return;
+      }
       if (t === 'color') {
         body.innerHTML = '<div class="xColor"></div>'; const el = body.firstChild;
         DB.draw.open(el);
@@ -393,7 +511,7 @@ window.DB = window.DB || {};
           (function loop(now) {
             if (my !== tok || !document.body.contains(f)) return;
             const dt = (now - last) / 1000; last = now;
-            if (now > next) { next = now + 650; const el = document.createElement('span'); el.className = 'emo gItem'; el.textContent = pick(['🎁', '🎁', '🍬', '⭐', '🧸', '🍪', '🎁']); const it = { el, x: 6 + Math.random() * 88, y: -8, v: 22 + Math.random() * 16 }; el.style.left = it.x + '%'; f.appendChild(el); items.push(it); }
+            if (now > next) { next = now + 650; const el = document.createElement('span'); el.className = 'emo xgItem'; el.textContent = pick(['🎁', '🎁', '🍬', '⭐', '🧸', '🍪', '🎁']); const it = { el, x: 6 + Math.random() * 88, y: -8, v: 22 + Math.random() * 16 }; el.style.left = it.x + '%'; f.appendChild(el); items.push(it); }
             items = items.filter(it => { it.y += it.v * dt; it.el.style.top = it.y + '%';
               if (it.y > 78 && it.y < 92 && Math.abs(it.x - sx) < 11) { it.el.remove(); n++; sc.textContent = '🎁 ' + n; V.tone(900 + n * 20, .1, 'sine', .12); return false; }
               if (it.y > 100) { it.el.remove(); return false; } return true; });
